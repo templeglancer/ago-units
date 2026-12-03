@@ -2447,7 +2447,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 12px 14px 60px; }
 table { width: 100%; border-collapse: collapse; }
 thead th {
   position: sticky;
-  top: var(--ctrlh, 49px);
+  top: calc(var(--railh, 0px) + var(--ctrlh, 49px));
   z-index: 10;
   font-family: var(--display);
   font-size: 11.5px;
@@ -2485,7 +2485,19 @@ thead .grouprow .gg-id { background: #3b2d1d; }
 /* faint zone tints, composited over the row stripes */
 tbody td:nth-child(n+3):nth-child(-n+7) { background: rgba(124,29,29,.05); }
 tbody td:nth-child(n+8):nth-child(-n+10) { background: rgba(64,84,96,.06); }
-tbody td:nth-child(n+11) { background: rgba(166,130,47,.07); }
+tbody td:nth-child(n+11):nth-child(-n+13) { background: rgba(166,130,47,.07); }
+thead th.cmp-col { text-align: center; cursor: default; color: var(--gold-leaf); width: 44px; }
+td.cmp-cell { text-align: center; padding: 2px 5px; }
+.cmp-btn {
+  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px;
+  font-family: var(--display); font-size: 12px; line-height: 1;
+  border: 1px solid var(--line-dark); border-radius: 3px;
+  background: var(--panel); color: var(--ink-soft); cursor: pointer;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+.cmp-btn:hover { border-color: var(--accent); color: var(--accent); background: #f6eed8; }
+.cmp-btn.on { background: var(--accent); border-color: var(--accent); color: #f6eeda; }
+tr.unit.pinned td.name { box-shadow: inset 3px 0 0 var(--accent); }
 /* quiet the secondary columns (Men, Chg, Rng, Ammo, HP) so key stats lead */
 tbody td:nth-child(2), tbody td:nth-child(4), tbody td:nth-child(6),
 tbody td:nth-child(7), tbody td:nth-child(10) { color: var(--ink-soft); }
@@ -2720,6 +2732,8 @@ a.ref:hover { background: rgba(122,31,31,.08); }
 }
 #cmp-bar button:disabled { opacity: .45; cursor: default; }
 #cmp-bar #cmp-clear { background: var(--parchment); color: var(--ink-soft); }
+#cmp-bar #cmp-copy { background: var(--panel); color: var(--gold-deep); border-color: var(--gold); }
+#cmp-bar #cmp-copy:hover:not(:disabled) { background: #f3e9cf; color: var(--accent); border-color: var(--accent); }
 .ref-box.wide { max-width: 920px; }
 .radar-wrap { text-align: center; margin: 6px 0 16px; }
 .radar-wrap svg { max-width: 100%; height: auto; }
@@ -2804,6 +2818,17 @@ tr.unit.flash td { animation: rowflash 1.6s ease-out; }
 .warcard .wc-stats b { font-family: var(--display); font-weight: 600; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-deep); margin-right: 3px; }
 .warcard .wc-tags { margin-top: 8px; line-height: 1.9; }
 .warcard .wc-tags .badge { margin-left: 0; margin-right: 4px; }
+.warcard .wc-pin {
+  position: absolute; top: 9px; right: 7px; z-index: 2;
+  padding: 2px 7px; border-radius: 3px;
+  font-family: var(--display); font-size: 11px; letter-spacing: .04em; line-height: 1.3;
+  background: rgba(251, 245, 228, .92); color: var(--ink-soft);
+  border: 1px solid var(--line-dark); cursor: pointer;
+  opacity: .78; transition: opacity .14s ease, background .14s ease, color .14s ease, border-color .14s ease;
+}
+.warcard:hover .wc-pin, .warcard:focus-within .wc-pin, .warcard .wc-pin.on { opacity: 1; }
+.warcard .wc-pin:hover { border-color: var(--accent); color: var(--accent); }
+.warcard .wc-pin.on { background: var(--accent); border-color: var(--accent); color: #f6eeda; }
 /* war-card dossier: a trimmed unit profile opened from a war card */
 #dossier { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px 64px; background: rgba(20,14,8,.62); animation: dosFade .15s ease; }
 #dossier[hidden] { display: none; }
@@ -2922,6 +2947,7 @@ ${siteRail('units.html')}
         <th colspan="5" class="gg-com">Combat</th>
         <th colspan="3" class="gg-def">Defence</th>
         <th colspan="3" class="gg-eco">Economy</th>
+        <th class="gg-cmp"></th>
       </tr>
       <tr>
         <th data-k="name">Unit <span class="arrow"></span></th>
@@ -2937,6 +2963,7 @@ ${siteRail('units.html')}
         <th data-k="cost" class="num" title="Recruitment cost in gold">Cost <span class="arrow"></span></th>
         <th data-k="upkeep" class="num hide-xs" title="Upkeep per turn">Upkeep <span class="arrow"></span></th>
         <th data-k="turns" class="num hide-sm" title="Turns to train">Turns <span class="arrow"></span></th>
+        <th class="cmp-col" title="Pin up to 4 units to compare">Cmp</th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -2950,8 +2977,9 @@ ${siteRail('units.html')}
 <div id="cmp-bar" hidden>
   <span class="cmp-label">Compare</span>
   <span id="cmp-items"></span>
-  <button id="cmp-go">Compare</button>
-  <button id="cmp-clear">Clear</button>
+  <button type="button" id="cmp-go">Compare</button>
+  <button type="button" id="cmp-copy" title="Copy a shareable link to this comparison">Copy link</button>
+  <button type="button" id="cmp-clear">Clear</button>
 </div>
 
 <footer>Soldier counts shown at Huge unit size (game scales data values &times;2.5) &middot; Generated ${generated} from <code>export_descr_unit.txt</code> &amp; <code>export_units.txt</code> &middot; ${model.units.length} units &middot; rebuild with <code>node build.js</code></footer>
@@ -3048,7 +3076,8 @@ function rowHtml(u) {
   const men = u.extras ? inGame(u.men) + '<span class="def-split">+' + inGame(u.extras) + '</span>' : inGame(u.men);
   const mor = u.lockMorale ? u.morale + '<span class="badge" title="Morale locked: this unit never routs">&#8734;</span>' : u.morale;
   const card = u.card ? '<img class="card" loading="lazy" alt="" src="' + u.card + '">' : '';
-  return '<tr class="unit' + (state.open.has(u.id) ? ' open' : '') + '" data-id="' + u.id + '">' +
+  const isPin = pins.includes(u.id);
+  return '<tr class="unit' + (state.open.has(u.id) ? ' open' : '') + (isPin ? ' pinned' : '') + '" data-id="' + u.id + '">' +
     '<td class="name">' + card + esc(u.name) +
       (u.eop ? '<span class="badge eop" title="Added at runtime by the M2TWEOP engine overhaul">EOP</span>' : '') +
       (PATCH.units[u.slug] ? '<span class="badge upd" title="Stats changed in ' + PATCH.to + ' — open for details">&#916;</span>' : '') +
@@ -3065,6 +3094,7 @@ function rowHtml(u) {
     '<td class="num">' + u.cost + '</td>' +
     '<td class="num hide-xs">' + u.upkeep + '</td>' +
     '<td class="num hide-sm">' + u.turns + '</td>' +
+    '<td class="cmp-cell"><button type="button" class="cmp-btn' + (isPin ? ' on' : '') + '" data-pin="' + u.id + '" aria-pressed="' + isPin + '" title="' + (isPin ? 'Remove from compare' : 'Add to compare') + '">' + (isPin ? '&#10003;' : '+') + '</button></td>' +
   '</tr>';
 }
 
@@ -3169,7 +3199,7 @@ function detailHtml(u) {
   } else if (u.card) {
     card = '<div class="detail-card"><img alt="" class="small" data-last="1" src="' + u.card + '"></div>';
   }
-  return '<tr class="detail"><td colspan="13"><div class="detail-inner">' + card +
+  return '<tr class="detail"><td colspan="14"><div class="detail-inner">' + card +
     '<div class="detail-desc">' + (u.short ? '<p class="short">' + esc(u.short) + '</p>' : '') + paras + patchBlock(u) + '</div>' +
     '<div class="detail-stats"><table>' + rows.join('') + '</table></div>' +
   '</div></td></tr>';
@@ -3217,8 +3247,10 @@ function cardHtml(u, i) {
     (u.eop ? '<span class="badge eop" title="M2TWEOP addition">EOP</span>' : '') +
     (PATCH.units[u.slug] ? '<span class="badge upd" title="Changed in ' + PATCH.to + '">&#916;</span>' : '');
   const stat = (l, v) => (v === null || v === undefined || v === '') ? '' : '<span><b>' + l + '</b>' + v + '</span>';
+  const isPin = pins.includes(u.id);
   return '<div class="warcard" tabindex="0" role="button" aria-haspopup="dialog" data-id="' + u.id + '" style="--rc:' + c + ';animation-delay:' + Math.min(i * 18, 380) + 'ms">' +
-    '<div class="wc-strip"></div>' + img +
+    '<div class="wc-strip"></div>' +
+    '<button type="button" class="wc-pin' + (isPin ? ' on' : '') + '" data-pin="' + u.id + '" aria-pressed="' + isPin + '" title="' + (isPin ? 'Remove from compare' : 'Add to compare') + '">' + (isPin ? '&#10003;' : '+ Cmp') + '</button>' + img +
     '<div class="wc-body"><div class="wc-name"><span class="ri" style="color:' + c + '">' + roleSvg(r, '') + '</span><span>' + esc(u.name) + '</span></div>' +
     '<div class="wc-sub">' + esc(u.faction) + ' &middot; ' + typeLabel(u) + '</div>' +
     '<div class="wc-stats">' + stat('Atk', fmt(u.atk)) + stat('Def', u.def) + stat('Mor', u.morale) + stat('Cost', u.cost) + '</div>' +
@@ -3265,7 +3297,7 @@ function render() {
       if (!state.sortKey && u.faction !== cur) {
         cur = u.faction;
         const n = list.filter(x => x.faction === cur).length;
-        html += '<tr class="faction-row"><td colspan="13">' + esc(cur) + '<span class="fcount">' + n + (n === 1 ? ' unit' : ' units') + '</span></td></tr>';
+        html += '<tr class="faction-row"><td colspan="14">' + esc(cur) + '<span class="fcount">' + n + (n === 1 ? ' unit' : ' units') + '</span></td></tr>';
       }
       html += rowHtml(u);
       if (state.open.has(u.id)) html += detailHtml(u);
@@ -3384,6 +3416,7 @@ function stepDossier(d) {
   if (i >= 0) openDossier(ids[(i + d + ids.length) % ids.length]);
 }
 document.getElementById('cards').addEventListener('click', (e) => {
+  if (e.target.closest('[data-pin]')) return;
   const card = e.target.closest('.warcard');
   if (card) openDossier(Number(card.dataset.id), true);
 });
@@ -3446,12 +3479,26 @@ function refUsers(title, list) {
 // ---- Side-by-side comparison ----
 const pins = [];
 
-function renderPins() {
+function syncCompareUrl() {
+  const sp = new URLSearchParams(location.search);
+  if (pins.length) sp.set('compare', pins.map(id => UNITS[id].slug).join(','));
+  else sp.delete('compare');
+  const qs = sp.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+}
+
+function renderPins(skipUrl) {
   const bar = document.getElementById('cmp-bar');
   bar.hidden = pins.length === 0;
+  document.body.classList.toggle('has-cmp', pins.length > 0);
   document.getElementById('cmp-items').innerHTML = pins.map(id =>
     '<span class="pin">' + esc(UNITS[id].name) + '<a data-unpin="' + id + '" title="Remove">&times;</a></span>').join('');
-  document.getElementById('cmp-go').disabled = pins.length < 2;
+  const goBtn = document.getElementById('cmp-go');
+  goBtn.disabled = pins.length < 2;
+  goBtn.textContent = pins.length ? 'Compare (' + pins.length + ')' : 'Compare';
+  const cpBtn = document.getElementById('cmp-copy');
+  if (cpBtn) cpBtn.disabled = pins.length === 0;
+  if (!skipUrl) syncCompareUrl();
 }
 
 // up to four distinguishable inks for overlaid unit profiles
@@ -3538,6 +3585,13 @@ function openCompare() {
 
 document.getElementById('cmp-go').addEventListener('click', openCompare);
 document.getElementById('cmp-clear').addEventListener('click', () => { pins.length = 0; renderPins(); render(); });
+document.getElementById('cmp-copy').addEventListener('click', (e) => {
+  if (!pins.length) return;
+  syncCompareUrl();
+  const btn = e.currentTarget;
+  const done = () => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy link'; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, () => {});
+});
 
 function openRef(kind, key) {
   refBox.className = 'ref-box';
@@ -3612,14 +3666,14 @@ document.addEventListener('click', (e) => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => {});
     return;
   }
-  const pin = e.target.closest('a[data-pin]');
+  const pin = e.target.closest('[data-pin]');
   if (pin) {
     const id = Number(pin.dataset.pin);
     const i = pins.indexOf(id);
     if (i >= 0) pins.splice(i, 1);
     else if (pins.length < 4) pins.push(id);
     renderPins();
-    render(); // refresh "compare"/"remove from compare" labels in open details
+    render(); // refresh pin buttons and labels in table, cards, and open details
     return;
   }
   const unpin = e.target.closest('a[data-unpin]');
@@ -3655,6 +3709,7 @@ document.getElementById('rows').addEventListener('error', (e) => {
 }, true);
 
 document.getElementById('rows').addEventListener('click', (e) => {
+  if (e.target.closest('[data-pin]')) return;
   const tr = e.target.closest('tr.unit');
   if (!tr) return;
   const id = Number(tr.dataset.id);
@@ -3671,8 +3726,17 @@ document.getElementById('rows').addEventListener('click', (e) => {
 // The browser's scroll restoration on reload would override the deep-link
 // scroll; take over when the page is opened with a unit hash.
 if (location.hash && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+const qpCmp = new URLSearchParams(location.search).get('compare');
+if (qpCmp) {
+  for (const slug of qpCmp.split(',')) {
+    const u = UNITS.find(x => x.slug === slug.trim());
+    if (u && !pins.includes(u.id) && pins.length < 4) pins.push(u.id);
+  }
+  renderPins(true);
+}
 render();
 openFromHash();
+if (pins.length >= 2 && qpCmp) openCompare();
 // 'instant' overrides the page's smooth scrolling, which the browser can
 // cancel while loading; re-assert after load because the browser's own
 // (failed) fragment-scroll can override an earlier position.
@@ -3807,7 +3871,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 12px 14px 60px; }
 table { width: 100%; border-collapse: collapse; }
 thead th {
   position: sticky;
-  top: var(--ctrlh, 49px);
+  top: calc(var(--railh, 0px) + var(--ctrlh, 49px));
   z-index: 10;
   font-family: var(--display);
   font-size: 11.5px;
@@ -6775,9 +6839,17 @@ const svgIcon = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="cu
 function siteRail(active) {
   const ver = modVersion();
   const built = new Date().toISOString().slice(0, 10);
+  const searchSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   return '<aside class="rail">' +
-    '<a class="brand" href="index.html"><span class="mono"><span>A</span></span><span><b>AGO</b><i>Compendium</i></span></a>' +
-    '<nav aria-label="Site">' + SITE_NAV.map(([href, label, icon]) =>
+    '<div class="rail-top">' +
+      '<a class="brand" href="index.html"><span class="mono"><span>A</span></span><span><b>AGO</b><i>Compendium</i></span></a>' +
+      '<div class="rail-mob-acts">' +
+        '<button type="button" class="rail-mob-btn" data-cmdk-open aria-label="Search compendium">' + searchSvg + 'Search</button>' +
+        '<button type="button" class="rail-mob-btn" id="rail-menu-btn" aria-expanded="false" aria-controls="rail-nav">Menu</button>' +
+      '</div>' +
+    '</div>' +
+    '<button type="button" class="rail-search" data-cmdk-open aria-label="Search compendium (Ctrl+K)">' + searchSvg + '<span>Search&hellip;</span><kbd>Ctrl K</kbd></button>' +
+    '<nav id="rail-nav" aria-label="Site">' + SITE_NAV.map(([href, label, icon]) =>
       '<a href="' + href + '"' + (href === active ? ' class="active" aria-current="page"' : '') + '>' + svgIcon(icon) + label + '</a>').join('') + '</nav>' +
     '<div class="railfoot">' + (ver ? 'Mod version <b>' + ver + '</b><br>' : '') + 'Built ' + built + '</div>' +
     '</aside>';
@@ -6830,7 +6902,7 @@ function buildPortalHtml(model) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* keep old deep links working: bounce /#unit or /?faction=|?q= to the unit page */
-(function(){var h=location.hash,s=location.search;if(h||/[?&](faction|q)=/.test(s))location.replace('units.html'+s+h);})();</scr` + `ipt>
+(function(){var h=location.hash,s=location.search;if(h||/[?&](faction|q|compare)=/.test(s))location.replace('units.html'+s+h);})();</scr` + `ipt>
 <title>AGO Compendium — Divide and Conquer: AGO field archive</title>
 <meta name="description" content="The complete data field guide for the Divide and Conquer: AGO mod — units, factions, buildings, characters, regions, events, mechanics and patch changes, generated from the mod files.">
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -6857,11 +6929,31 @@ function buildPortalHtml(model) {
 .pwrap h2 span { color: var(--ink-soft); letter-spacing: .06em; margin-left: 10px; font-family: var(--serif); text-transform: none; font-size: 14px; font-style: italic; }
 .pbody[hidden] { display: none; }
 .pbanners { margin: 30px 0; }
-.brow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.brow-wrap { position: relative; }
+.brow { display: flex; gap: 8px; overflow-x: auto; padding: 4px 36px 8px; scrollbar-width: none; scroll-behavior: smooth; }
+.brow::-webkit-scrollbar { display: none; }
 .brow a { flex: none; width: 74px; text-align: center; text-decoration: none; color: var(--ink-soft); font-size: 12px; line-height: 1.2; }
 .brow img { width: 52px; height: 52px; display: block; margin: 0 auto 5px; transition: transform .18s ease; filter: drop-shadow(0 2px 3px rgba(60,40,10,.3)); }
 .brow a:hover img { transform: translateY(-3px) scale(1.06); }
 .brow a:hover { color: var(--accent); }
+.brow-fade { pointer-events: none; position: absolute; top: 0; bottom: 8px; width: 48px; z-index: 2; transition: opacity .18s ease; }
+.brow-fade.l { left: 0; background: linear-gradient(90deg, var(--parchment), transparent); opacity: 0; }
+.brow-fade.r { right: 0; background: linear-gradient(270deg, var(--parchment), transparent); }
+.brow-btn {
+  position: absolute; top: 50%; transform: translateY(-56%); z-index: 3;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(22, 17, 12, .9); color: #d9b96f;
+  border: 1px solid var(--gold-leaf); box-shadow: 0 3px 10px rgba(0,0,0,.3);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  transition: opacity .18s ease, background .15s ease;
+}
+.brow-btn:hover { background: #2d2318; }
+.brow-btn.prev { left: 2px; }
+.brow-btn.next { right: 2px; }
+.brow-btn[disabled] { opacity: .22; cursor: default; pointer-events: none; }
+.brow-prog { height: 3px; background: rgba(171, 147, 98, .35); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.brow-prog i { display: block; height: 100%; width: 25%; background: var(--gold); border-radius: 2px; transition: width .12s ease; }
 .pbento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 190px; grid-auto-flow: dense; gap: 12px; }
 .ptile { position: relative; overflow: hidden; border-radius: 4px; text-decoration: none; background: #1a130d; }
 .ptile.big { grid-column: span 2; grid-row: span 2; }
@@ -6889,10 +6981,15 @@ function buildPortalHtml(model) {
 .rgroup { margin-bottom: 16px; }
 .rgroup h3 { font-family: var(--display); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--line-dark); padding-bottom: 3px; margin: 0 0 7px; }
 .rgroup h3 span { color: var(--ink-soft); font-weight: 400; }
-.rgroup a { display: inline-block; margin: 0 16px 6px 0; color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line-dark); }
-.rgroup a:hover { color: var(--accent); }
+.rgroup a { display: inline-block; margin: 0 12px 6px 0; padding: 1px 4px; border-radius: 2px; color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line-dark); }
+.rgroup a:hover, .rgroup a.sel { color: var(--accent); background: var(--accent-soft); }
 .rgroup a .rc { color: var(--ink-soft); font-size: 12.5px; font-style: italic; }
-.rgroup .rmore { color: var(--ink-soft); font-size: 13px; font-style: italic; }
+.rgroup .rmore {
+  display: inline-block; margin: 0 8px 6px 0; padding: 1px 9px; border-radius: 10px;
+  border: 1px solid var(--gold); background: transparent; color: var(--gold-deep);
+  font-family: var(--serif); font-size: 13px; font-style: italic; cursor: pointer;
+}
+.rgroup .rmore:hover { background: var(--parchment-dark); color: var(--accent); border-color: var(--accent); }
 .nores { text-align: center; color: var(--ink-soft); font-style: italic; padding: 28px; }
 @media (min-width: 901px) and (max-width: 1180px) {
   .pbento { grid-template-columns: repeat(3, 1fr); }
@@ -6941,7 +7038,7 @@ ${siteRail('index.html')}
   <div class="pwrap">
     <div id="results" hidden></div>
     <div class="pbody">
-      <section class="pbanners"><h2>Choose your banner <span>${model.factionPages.length} playable factions</span></h2><div class="brow">${banners}</div></section>
+      <section class="pbanners"><h2>Choose your banner <span>${model.factionPages.length} playable factions</span></h2><div class="brow-wrap"><button type="button" class="brow-btn prev" id="brow-prev" aria-label="Scroll factions left">&lsaquo;</button><div class="brow-fade l" id="brow-fl"></div><div class="brow" id="brow">${banners}</div><div class="brow-fade r" id="brow-fr"></div><button type="button" class="brow-btn next" id="brow-next" aria-label="Scroll factions right">&rsaquo;</button></div><div class="brow-prog" aria-hidden="true"><i id="brow-prog"></i></div></section>
       <section class="pbento" aria-label="Sections">${tiles}</section>
       ${newHtml}
     </div>
@@ -6956,10 +7053,11 @@ ${siteRail('index.html')}
   var form = document.querySelector('.psearch');
   var body = document.querySelector('.pbody');
   var results = document.getElementById('results');
-  var INDEX = null, loading = false;
+  var INDEX = null, loading = false, expG = {}, sel = -1;
   var KORDER = ['Unit', 'Faction', 'Building', 'Trait', 'Retinue', 'Hero', 'Ability', 'Province', 'Event', 'Mechanics'];
   function esc(x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function load(cb) {
+    if (window.AGO_SEARCH) { INDEX = window.AGO_SEARCH; cb && cb(); return; }
     if (INDEX) { cb && cb(); return; }
     if (loading) return;
     loading = true;
@@ -6970,7 +7068,7 @@ ${siteRail('index.html')}
   }
   function run(raw) {
     var q = raw.trim().toLowerCase();
-    if (q.length < 2) { results.hidden = true; results.innerHTML = ''; body.hidden = false; return; }
+    if (q.length < 2) { results.hidden = true; results.innerHTML = ''; body.hidden = false; sel = -1; return; }
     if (!INDEX) { load(function () { run(input.value); }); return; }
     var hits = [];
     for (var i = 0; i < INDEX.length; i++) {
@@ -6980,30 +7078,66 @@ ${siteRail('index.html')}
     }
     hits.sort(function (a, b) { return a[0] - b[0] || a[1].t.length - b[1].t.length; });
     body.hidden = true; results.hidden = false;
-    if (!hits.length) { results.innerHTML = '<p class="nores">No matches for &ldquo;' + esc(raw.trim()) + '&rdquo;.</p>'; return; }
+    if (!hits.length) { results.innerHTML = '<p class="nores">No matches for &ldquo;' + esc(raw.trim()) + '&rdquo;.</p>'; sel = -1; return; }
     var byk = {};
     for (var j = 0; j < hits.length; j++) { var x = hits[j][1]; (byk[x.k] = byk[x.k] || []).push(x); }
-    var html = '', SHOW = 8;
+    var html = '', SHOW = 8, idx = 0;
     for (var ki = 0; ki < KORDER.length; ki++) {
       var k = KORDER[ki], arr = byk[k];
       if (!arr) continue;
+      var lim = expG[k] ? arr.length : SHOW;
       html += '<div class="rgroup"><h3>' + k + ' <span>' + arr.length + '</span></h3>';
-      for (var m = 0; m < Math.min(arr.length, SHOW); m++) {
+      for (var m = 0; m < Math.min(arr.length, lim); m++) {
         var it = arr[m];
-        html += '<a href="' + it.u + '">' + esc(it.t) + (it.c ? ' <span class="rc">' + esc(it.c) + '</span>' : '') + '</a>';
+        html += '<a class="' + (idx === sel ? 'sel' : '') + '" href="' + it.u + '">' + esc(it.t) + (it.c ? ' <span class="rc">' + esc(it.c) + '</span>' : '') + '</a>';
+        idx++;
       }
-      if (arr.length > SHOW) html += '<span class="rmore">+' + (arr.length - SHOW) + ' more</span>';
+      if (arr.length > lim) html += '<button type="button" class="rmore" data-more="' + k + '">+' + (arr.length - lim) + ' more</button>';
       html += '</div>';
     }
     results.innerHTML = html;
+    var activeA = results.querySelector('a.sel');
+    if (activeA) activeA.scrollIntoView({ block: 'nearest' });
   }
   input.addEventListener('focus', function () { load(); });
-  input.addEventListener('input', function () { run(input.value); });
-  input.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { input.value = ''; run(''); } });
+  input.addEventListener('input', function () { expG = {}; sel = 0; run(input.value); });
+  input.addEventListener('keydown', function (ev) {
+    var links = results.hidden ? [] : results.querySelectorAll('a');
+    if (ev.key === 'Escape') { input.value = ''; run(''); }
+    else if (ev.key === 'ArrowDown' && links.length) { ev.preventDefault(); sel = (sel + 1) % links.length; run(input.value); }
+    else if (ev.key === 'ArrowUp' && links.length) { ev.preventDefault(); sel = (sel - 1 + links.length) % links.length; run(input.value); }
+  });
+  results.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.rmore');
+    if (btn) { expG[btn.dataset.more] = true; run(input.value); }
+  });
   form.addEventListener('submit', function (ev) {
-    var a = results.hidden ? null : results.querySelector('a');
+    var a = results.hidden ? null : (results.querySelector('a.sel') || results.querySelector('a'));
     if (a) { ev.preventDefault(); location.href = a.getAttribute('href'); }
   });
+
+  // faction banner strip scroll controls & progress bar
+  var brow = document.getElementById('brow'), bp = document.getElementById('brow-prev'), bn = document.getElementById('brow-next');
+  var bfl = document.getElementById('brow-fl'), bfr = document.getElementById('brow-fr'), bpr = document.getElementById('brow-prog');
+  if (brow && bp && bn) {
+    function syncBrow() {
+      var max = Math.max(0, brow.scrollWidth - brow.clientWidth);
+      var sl = brow.scrollLeft;
+      bp.disabled = sl <= 6;
+      bn.disabled = sl >= max - 6;
+      if (bfl) bfl.style.opacity = sl > 6 ? '1' : '0';
+      if (bfr) bfr.style.opacity = sl < max - 6 ? '1' : '0';
+      if (bpr) {
+        var pct = brow.scrollWidth ? Math.min(100, Math.max(12, ((sl + brow.clientWidth) / brow.scrollWidth) * 100)) : 100;
+        bpr.style.width = pct.toFixed(1) + '%';
+      }
+    }
+    bp.addEventListener('click', function () { brow.scrollBy({ left: -320, behavior: 'smooth' }); });
+    bn.addEventListener('click', function () { brow.scrollBy({ left: 320, behavior: 'smooth' }); });
+    brow.addEventListener('scroll', syncBrow, { passive: true });
+    window.addEventListener('resize', syncBrow);
+    syncBrow();
+  }
 })();
 </script>
 </body>
@@ -7032,10 +7166,112 @@ const loreQuotes = buildQuotes();
 const QUOTE_SNIPPET = '<script>(function(){var LQ=' + JSON.stringify(loreQuotes) +
   ';var p=LQ[Math.floor(Math.random()*LQ.length)];var el=document.getElementById("lq");' +
   'if(el&&p)el.innerHTML="<i>"+p.q+"</i>"+(p.a?" &mdash; "+p.a:"");})();</scr' + 'ipt>';
-const withQuote = (html) => loreQuotes.length
+const SITE_UX_SNIPPET = `<script>(function(){
+  var rail=document.querySelector('.rail'),mbtn=document.getElementById('rail-menu-btn');
+  if(rail&&mbtn){
+    mbtn.addEventListener('click',function(){
+      var open=rail.classList.toggle('menu-open');
+      mbtn.setAttribute('aria-expanded',String(open));
+      mbtn.textContent=open?'Close':'Menu';
+    });
+    rail.querySelectorAll('nav a').forEach(function(a){
+      a.addEventListener('click',function(){rail.classList.remove('menu-open');mbtn.setAttribute('aria-expanded','false');mbtn.textContent='Menu';});
+    });
+  }
+  var btt=document.createElement('button');
+  btt.type='button';btt.className='btt-btn';btt.hidden=true;btt.setAttribute('aria-label','Back to top');btt.innerHTML='&uarr;';
+  btt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  document.body.appendChild(btt);
+  var onScroll=function(){btt.hidden=window.scrollY<420;};
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var KORDER=['Unit','Faction','Building','Trait','Retinue','Hero','Ability','Province','Event','Mechanics'];
+  var INDEX=null,loading=false,selIdx=0,expGroups={},lastFocus=null;
+  var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  var wrap=document.createElement('div');
+  wrap.id='cmdk';wrap.className='cmdk-backdrop';wrap.hidden=true;wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Search compendium');
+  wrap.innerHTML='<div class="cmdk-box"><div class="cmdk-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cmdk-q" placeholder="Search units, factions, buildings, traits, regions, events\\u2026" autocomplete="off"><button type="button" class="cmdk-esc" id="cmdk-x">Esc</button></div><div class="cmdk-body" id="cmdk-res"><div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div></div><div class="cmdk-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate &middot; <kbd>&crarr;</kbd> Open &middot; <kbd>Esc</kbd> Close</span><span>Shortcut: <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span></div></div>';
+  document.body.appendChild(wrap);
+  var inp=document.getElementById('cmdk-q'),res=document.getElementById('cmdk-res');
+  function loadIdx(cb){
+    if(window.AGO_SEARCH){INDEX=window.AGO_SEARCH;cb&&cb();return;}
+    if(loading){var t=setInterval(function(){if(window.AGO_SEARCH){clearInterval(t);INDEX=window.AGO_SEARCH;cb&&cb();}},40);return;}
+    loading=true;
+    var s=document.createElement('script');s.src='search-index.js';
+    s.onload=function(){INDEX=window.AGO_SEARCH||[];cb&&cb();};
+    document.head.appendChild(s);
+  }
+  function renderCmdk(){
+    var raw=inp.value,q=raw.trim().toLowerCase();
+    if(q.length<2){res.innerHTML='<div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div>';return;}
+    if(!INDEX){res.innerHTML='<div class="cmdk-empty">Loading index\\u2026</div>';loadIdx(renderCmdk);return;}
+    var hits=[];
+    for(var i=0;i<INDEX.length;i++){
+      var e=INDEX[i],n=e.t.toLowerCase(),p=n.indexOf(q);
+      if(p<0)continue;
+      hits.push([p===0?0:(n.charAt(p-1)===' '?1:2),e]);
+    }
+    hits.sort(function(a,b){return a[0]-b[0]||a[1].t.length-b[1].t.length;});
+    if(!hits.length){res.innerHTML='<div class="cmdk-empty">No matches for &ldquo;'+esc(raw.trim())+'&rdquo;.</div>';return;}
+    var byk={};
+    for(var j=0;j<hits.length;j++){var x=hits[j][1];(byk[x.k]=byk[x.k]||[]).push(x);}
+    var html='',SHOW=6,totalShown=0;
+    for(var ki=0;ki<KORDER.length;ki++){
+      var k=KORDER[ki],arr=byk[k];if(!arr)continue;
+      var lim=expGroups[k]?arr.length:SHOW;
+      html+='<div class="cmdk-grp"><h3>'+k+' <span>'+arr.length+'</span></h3>';
+      for(var m=0;m<Math.min(arr.length,lim);m++){
+        var it=arr[m];
+        html+='<a class="cmdk-item'+(totalShown===selIdx?' sel':'')+'" data-i="'+totalShown+'" href="'+it.u+'"><span>'+esc(it.t)+'</span>'+(it.c?'<span class="cmdk-c">'+esc(it.c)+'</span>':'')+'</a>';
+        totalShown++;
+      }
+      if(arr.length>lim)html+='<button type="button" class="cmdk-more" data-more="'+k+'">+'+(arr.length-lim)+' more</button>';
+      html+='</div>';
+    }
+    if(selIdx>=totalShown)selIdx=0;
+    res.innerHTML=html;
+    var activeEl=res.querySelector('.cmdk-item.sel');
+    if(activeEl)activeEl.scrollIntoView({block:'nearest'});
+  }
+  function openCmdk(){
+    lastFocus=document.activeElement;
+    wrap.hidden=false;
+    loadIdx();
+    inp.focus();inp.select();
+    renderCmdk();
+  }
+  function closeCmdk(){
+    if(wrap.hidden)return;
+    wrap.hidden=true;
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-cmdk-open]')){openCmdk();return;}
+    if(e.target===wrap||e.target.closest('#cmdk-x')){closeCmdk();return;}
+    var more=e.target.closest('.cmdk-more');
+    if(more){expGroups[more.dataset.more]=true;renderCmdk();inp.focus();}
+  });
+  inp.addEventListener('input',function(){selIdx=0;expGroups={};renderCmdk();});
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement&&document.activeElement.tagName)||'';
+    var inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(document.activeElement&&document.activeElement.isContentEditable);
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();wrap.hidden?openCmdk():closeCmdk();return;}
+    if(e.key==='/'&&!inField&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&wrap.hidden){e.preventDefault();openCmdk();return;}
+    if(wrap.hidden){
+      if(e.key==='Escape'&&rail&&rail.classList.contains('menu-open')){rail.classList.remove('menu-open');if(mbtn){mbtn.setAttribute('aria-expanded','false');mbtn.textContent='Menu';}}
+      return;
+    }
+    var items=res.querySelectorAll('.cmdk-item');
+    if(e.key==='Escape'){e.preventDefault();closeCmdk();}
+    else if(e.key==='ArrowDown'&&items.length){e.preventDefault();selIdx=(selIdx+1)%items.length;renderCmdk();}
+    else if(e.key==='ArrowUp'&&items.length){e.preventDefault();selIdx=(selIdx-1+items.length)%items.length;renderCmdk();}
+    else if(e.key==='Enter'&&items[selIdx]){e.preventDefault();location.href=items[selIdx].getAttribute('href');}
+  });
+})();</scr` + `ipt>`;
+const withQuote = (html) => (loreQuotes.length
   ? html.replace('</footer>', '<div id="lq" style="margin-top:7px"></div></footer>')
-    .replace('</body>', QUOTE_SNIPPET + '\n</body>')
-  : html;
+    .replace('</body>', QUOTE_SNIPPET + '\n' + SITE_UX_SNIPPET + '\n</body>')
+  : html.replace('</body>', SITE_UX_SNIPPET + '\n</body>'));
 // site.css is cached by browsers for hours; a content hash in its URL makes
 // every change reach visitors on their next page load.
 const CSS_VER = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname, 'site.css'))).digest('hex').slice(0, 10);

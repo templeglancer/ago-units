@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* keep old deep links working: bounce /#unit or /?faction=|?q= to the unit page */
-(function(){var h=location.hash,s=location.search;if(h||/[?&](faction|q)=/.test(s))location.replace('units.html'+s+h);})();</script>
+(function(){var h=location.hash,s=location.search;if(h||/[?&](faction|q|compare)=/.test(s))location.replace('units.html'+s+h);})();</script>
 <title>AGO Compendium — Divide and Conquer: AGO field archive</title>
 <meta name="description" content="The complete data field guide for the Divide and Conquer: AGO mod — units, factions, buildings, characters, regions, events, mechanics and patch changes, generated from the mod files.">
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -31,7 +31,27 @@
 .pwrap h2 span { color: var(--ink-soft); letter-spacing: .06em; margin-left: 10px; font-family: var(--serif); text-transform: none; font-size: 14px; font-style: italic; }
 .pbody[hidden] { display: none; }
 .pbanners { margin: 30px 0; }
-.brow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.brow-wrap { position: relative; }
+.brow { display: flex; gap: 8px; overflow-x: auto; padding: 4px 36px 8px; scrollbar-width: none; scroll-behavior: smooth; }
+.brow::-webkit-scrollbar { display: none; }
+.brow-fade { pointer-events: none; position: absolute; top: 0; bottom: 8px; width: 48px; z-index: 2; transition: opacity .18s ease; }
+.brow-fade.l { left: 0; background: linear-gradient(90deg, var(--parchment), transparent); opacity: 0; }
+.brow-fade.r { right: 0; background: linear-gradient(270deg, var(--parchment), transparent); }
+.brow-btn {
+  position: absolute; top: 50%; transform: translateY(-56%); z-index: 3;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(22, 17, 12, .9); color: #d9b96f;
+  border: 1px solid var(--gold-leaf); box-shadow: 0 3px 10px rgba(0,0,0,.3);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  transition: opacity .18s ease, background .15s ease;
+}
+.brow-btn:hover { background: #2d2318; }
+.brow-btn.prev { left: 2px; }
+.brow-btn.next { right: 2px; }
+.brow-btn[disabled] { opacity: .22; cursor: default; pointer-events: none; }
+.brow-prog { height: 3px; background: rgba(171, 147, 98, .35); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.brow-prog i { display: block; height: 100%; width: 25%; background: var(--gold); border-radius: 2px; transition: width .12s ease; }
 .brow a { flex: none; width: 74px; text-align: center; text-decoration: none; color: var(--ink-soft); font-size: 12px; line-height: 1.2; }
 .brow img { width: 52px; height: 52px; display: block; margin: 0 auto 5px; transition: transform .18s ease; filter: drop-shadow(0 2px 3px rgba(60,40,10,.3)); }
 .brow a:hover img { transform: translateY(-3px) scale(1.06); }
@@ -63,10 +83,15 @@
 .rgroup { margin-bottom: 16px; }
 .rgroup h3 { font-family: var(--display); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--line-dark); padding-bottom: 3px; margin: 0 0 7px; }
 .rgroup h3 span { color: var(--ink-soft); font-weight: 400; }
-.rgroup a { display: inline-block; margin: 0 16px 6px 0; color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line-dark); }
-.rgroup a:hover { color: var(--accent); }
+.rgroup a { display: inline-block; margin: 0 12px 6px 0; padding: 1px 4px; border-radius: 2px; color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line-dark); }
+.rgroup a:hover, .rgroup a.sel { color: var(--accent); background: var(--accent-soft); }
 .rgroup a .rc { color: var(--ink-soft); font-size: 12.5px; font-style: italic; }
-.rgroup .rmore { color: var(--ink-soft); font-size: 13px; font-style: italic; }
+.rgroup .rmore {
+  display: inline-block; margin: 0 8px 6px 0; padding: 1px 9px; border-radius: 10px;
+  border: 1px solid var(--gold); background: transparent; color: var(--gold-deep);
+  font-family: var(--serif); font-size: 13px; font-style: italic; cursor: pointer;
+}
+.rgroup .rmore:hover { background: var(--parchment-dark); color: var(--accent); border-color: var(--accent); }
 .nores { text-align: center; color: var(--ink-soft); font-style: italic; padding: 28px; }
 @media (min-width: 901px) and (max-width: 1180px) {
   .pbento { grid-template-columns: repeat(3, 1fr); }
@@ -93,10 +118,10 @@
   .ptile img, .brow img { transition: none; }
 }
 </style>
-<link href="site.css?v=56d74ae6f4" rel="stylesheet">
+<link href="site.css?v=c30ccfa2bf" rel="stylesheet">
 </head>
 <body>
-<aside class="rail"><a class="brand" href="index.html"><span class="mono"><span>A</span></span><span><b>AGO</b><i>Compendium</i></span></a><nav aria-label="Site"><a href="index.html" class="active" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a href="units.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.6 8.2 8 11 4.4-2.8 8-5.8 8-11V5z"/></svg>Units</a><a href="rosters.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg>Rosters</a><a href="factions.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h13l-3 4 3 4H7v10H5z"/></svg>Factions</a><a href="buildings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 22V8l5-4 5 4v14h-4v-5h-2v5z"/></svg>Buildings &amp; Guilds</a><a href="characters.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0z"/></svg>Characters</a><a href="regions.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>World</a><a href="annals.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 4h10v13a3 3 0 0 1-3 3H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Annals</a><a href="mechanics.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/></svg>Mechanics</a><a href="changes.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8 3l4 5H9v6H7V8H4zM16 21l-4-5h3v-6h2v6h3z"/></svg>Changes</a><a href="about.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 8v8h2v-8zm0-4v2h2V6z"/></svg>About</a></nav><div class="railfoot">Mod version <b>3.3.7</b><br>Built 2026-10-30</div></aside>
+<aside class="rail"><div class="rail-top"><a class="brand" href="index.html"><span class="mono"><span>A</span></span><span><b>AGO</b><i>Compendium</i></span></a><div class="rail-mob-acts"><button type="button" class="rail-mob-btn" data-cmdk-open aria-label="Search compendium"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button><button type="button" class="rail-mob-btn" id="rail-menu-btn" aria-expanded="false" aria-controls="rail-nav">Menu</button></div></div><button type="button" class="rail-search" data-cmdk-open aria-label="Search compendium (Ctrl+K)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search&hellip;</span><kbd>Ctrl K</kbd></button><nav id="rail-nav" aria-label="Site"><a href="index.html" class="active" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a href="units.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.6 8.2 8 11 4.4-2.8 8-5.8 8-11V5z"/></svg>Units</a><a href="rosters.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg>Rosters</a><a href="factions.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h13l-3 4 3 4H7v10H5z"/></svg>Factions</a><a href="buildings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 22V8l5-4 5 4v14h-4v-5h-2v5z"/></svg>Buildings &amp; Guilds</a><a href="characters.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0z"/></svg>Characters</a><a href="regions.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>World</a><a href="annals.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M7 4h10v13a3 3 0 0 1-3 3H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Annals</a><a href="mechanics.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/></svg>Mechanics</a><a href="changes.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8 3l4 5H9v6H7V8H4zM16 21l-4-5h3v-6h2v6h3z"/></svg>Changes</a><a href="about.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 8v8h2v-8zm0-4v2h2V6z"/></svg>About</a></nav><div class="railfoot">Mod version <b>3.3.7</b><br>Built 2026-10-30</div></aside>
 
 <main>
   <section class="phero">
@@ -115,7 +140,7 @@
   <div class="pwrap">
     <div id="results" hidden></div>
     <div class="pbody">
-      <section class="pbanners"><h2>Choose your banner <span>26 playable factions</span></h2><div class="brow"><a href="factions.html#gondor"><img src="factionpics/sicily.png" alt="" loading="lazy"><span>Gondor</span></a><a href="factions.html#dol-amroth"><img src="factionpics/denmark.png" alt="" loading="lazy"><span>Dol Amroth</span></a><a href="factions.html#rohan"><img src="factionpics/milan.png" alt="" loading="lazy"><span>Rohan</span></a><a href="factions.html#bree-land"><img src="factionpics/normans.png" alt="" loading="lazy"><span>Bree-land</span></a><a href="factions.html#northern-d-nedain"><img src="factionpics/turks.png" alt="" loading="lazy"><span>Northern Dúnedain</span></a><a href="factions.html#dale"><img src="factionpics/scotland.png" alt="" loading="lazy"><span>Dale</span></a><a href="factions.html#anduin"><img src="factionpics/timurids.png" alt="" loading="lazy"><span>Anduin</span></a><a href="factions.html#khazad-d-m"><img src="factionpics/norway.png" alt="" loading="lazy"><span>Khazad-dûm</span></a><a href="factions.html#erebor"><img src="factionpics/moors.png" alt="" loading="lazy"><span>Erebor</span></a><a href="factions.html#ered-luin"><img src="factionpics/hungary.png" alt="" loading="lazy"><span>Ered Luin</span></a><a href="factions.html#high-elves"><img src="factionpics/saxons.png" alt="" loading="lazy"><span>High Elves</span></a><a href="factions.html#woodland-realm"><img src="factionpics/mongols.png" alt="" loading="lazy"><span>Woodland Realm</span></a><a href="factions.html#lothl-rien"><img src="factionpics/ireland.png" alt="" loading="lazy"><span>Lothlórien</span></a><a href="factions.html#dorwinion"><img src="factionpics/byzantium.png" alt="" loading="lazy"><span>Dorwinion</span></a><a href="factions.html#enedwaith"><img src="factionpics/teutonic_order.png" alt="" loading="lazy"><span>Enedwaith</span></a><a href="factions.html#dunland"><img src="factionpics/aztecs.png" alt="" loading="lazy"><span>Dunland</span></a><a href="factions.html#mordor"><img src="factionpics/england.png" alt="" loading="lazy"><span>Mordor</span></a><a href="factions.html#dol-guldur"><img src="factionpics/poland.png" alt="" loading="lazy"><span>Dol Guldur</span></a><a href="factions.html#isengard"><img src="factionpics/france.png" alt="" loading="lazy"><span>Isengard</span></a><a href="factions.html#gundabad"><img src="factionpics/gundabad.png" alt="" loading="lazy"><span>Gundabad</span></a><a href="factions.html#goblins"><img src="factionpics/hre.png" alt="" loading="lazy"><span>Goblins</span></a><a href="factions.html#angmar"><img src="factionpics/portugal.png" alt="" loading="lazy"><span>Angmar</span></a><a href="factions.html#king-s-men"><img src="factionpics/russia.png" alt="" loading="lazy"><span>King's Men</span></a><a href="factions.html#harad"><img src="factionpics/spain.png" alt="" loading="lazy"><span>Harad</span></a><a href="factions.html#rh-n"><img src="factionpics/venice.png" alt="" loading="lazy"><span>Rhûn</span></a><a href="factions.html#khand"><img src="factionpics/khand.png" alt="" loading="lazy"><span>Khand</span></a></div></section>
+      <section class="pbanners"><h2>Choose your banner <span>26 playable factions</span></h2><div class="brow-wrap"><button type="button" class="brow-btn prev" id="brow-prev" aria-label="Scroll factions left">&lsaquo;</button><div class="brow-fade l" id="brow-fl"></div><div class="brow" id="brow"><a href="factions.html#gondor"><img src="factionpics/sicily.png" alt="" loading="lazy"><span>Gondor</span></a><a href="factions.html#dol-amroth"><img src="factionpics/denmark.png" alt="" loading="lazy"><span>Dol Amroth</span></a><a href="factions.html#rohan"><img src="factionpics/milan.png" alt="" loading="lazy"><span>Rohan</span></a><a href="factions.html#bree-land"><img src="factionpics/normans.png" alt="" loading="lazy"><span>Bree-land</span></a><a href="factions.html#northern-d-nedain"><img src="factionpics/turks.png" alt="" loading="lazy"><span>Northern Dúnedain</span></a><a href="factions.html#dale"><img src="factionpics/scotland.png" alt="" loading="lazy"><span>Dale</span></a><a href="factions.html#anduin"><img src="factionpics/timurids.png" alt="" loading="lazy"><span>Anduin</span></a><a href="factions.html#khazad-d-m"><img src="factionpics/norway.png" alt="" loading="lazy"><span>Khazad-dûm</span></a><a href="factions.html#erebor"><img src="factionpics/moors.png" alt="" loading="lazy"><span>Erebor</span></a><a href="factions.html#ered-luin"><img src="factionpics/hungary.png" alt="" loading="lazy"><span>Ered Luin</span></a><a href="factions.html#high-elves"><img src="factionpics/saxons.png" alt="" loading="lazy"><span>High Elves</span></a><a href="factions.html#woodland-realm"><img src="factionpics/mongols.png" alt="" loading="lazy"><span>Woodland Realm</span></a><a href="factions.html#lothl-rien"><img src="factionpics/ireland.png" alt="" loading="lazy"><span>Lothlórien</span></a><a href="factions.html#dorwinion"><img src="factionpics/byzantium.png" alt="" loading="lazy"><span>Dorwinion</span></a><a href="factions.html#enedwaith"><img src="factionpics/teutonic_order.png" alt="" loading="lazy"><span>Enedwaith</span></a><a href="factions.html#dunland"><img src="factionpics/aztecs.png" alt="" loading="lazy"><span>Dunland</span></a><a href="factions.html#mordor"><img src="factionpics/england.png" alt="" loading="lazy"><span>Mordor</span></a><a href="factions.html#dol-guldur"><img src="factionpics/poland.png" alt="" loading="lazy"><span>Dol Guldur</span></a><a href="factions.html#isengard"><img src="factionpics/france.png" alt="" loading="lazy"><span>Isengard</span></a><a href="factions.html#gundabad"><img src="factionpics/gundabad.png" alt="" loading="lazy"><span>Gundabad</span></a><a href="factions.html#goblins"><img src="factionpics/hre.png" alt="" loading="lazy"><span>Goblins</span></a><a href="factions.html#angmar"><img src="factionpics/portugal.png" alt="" loading="lazy"><span>Angmar</span></a><a href="factions.html#king-s-men"><img src="factionpics/russia.png" alt="" loading="lazy"><span>King's Men</span></a><a href="factions.html#harad"><img src="factionpics/spain.png" alt="" loading="lazy"><span>Harad</span></a><a href="factions.html#rh-n"><img src="factionpics/venice.png" alt="" loading="lazy"><span>Rhûn</span></a><a href="factions.html#khand"><img src="factionpics/khand.png" alt="" loading="lazy"><span>Khand</span></a></div><div class="brow-fade r" id="brow-fr"></div><button type="button" class="brow-btn next" id="brow-next" aria-label="Scroll factions right">&rsaquo;</button></div><div class="brow-prog" aria-hidden="true"><i id="brow-prog"></i></div></section>
       <section class="pbento" aria-label="Sections"><a class="ptile big" href="units.html"><img src="portraits/rohan_bodyguard.png" alt="" loading="lazy"><span class="tx"><b>Units</b><em>608 units</em><i>Stats, recruitment and cost &mdash; table and war-card views</i></span></a><a class="ptile" href="rosters.html"><img src="portraits/dol_amroth_guardsmen.png" alt="" loading="lazy"><span class="tx"><b>Rosters</b><em>role &times; price</em><i>What each faction can field, where the gaps are, cost against stats</i></span></a><a class="ptile wide" href="factions.html"><img src="portraits/black_uruk_captains.png" alt="" loading="lazy"><span class="tx"><b>Factions</b><em>26 factions</em><i>Questlines, victory goals, heroes and patch impact</i></span></a><a class="ptile" href="buildings.html"><img src="portraits/isengard_trolls.png" alt="" loading="lazy"><span class="tx"><b>Buildings &amp; Guilds</b><em>152 chains</em><i>Tiers, effects, recruits and the settlement tech tree</i></span></a><a class="ptile wide" href="characters.html"><img src="portraits/angmar_bodyguards.png" alt="" loading="lazy"><span class="tx"><b>Characters</b><em>567 traits &middot; 1063 retinue</em><i>Trait ladders and triggers, the Nine, battle abilities</i></span></a><a class="ptile" href="regions.html"><img src="portraits/haradrim_spearmen.png" alt="" loading="lazy"><span class="tx"><b>World</b><em>198 provinces</em><i>Owners, faiths, garrisons, rebels and landmarks</i></span></a><a class="ptile" href="annals.html"><img src="portraits/lorien_archer.png" alt="" loading="lazy"><span class="tx"><b>Annals</b><em>568 scrolls</em><i>Every campaign event and calamity, by faction</i></span></a><a class="ptile wide" href="mechanics.html"><img src="portraits/gondor_archers.png" alt="" loading="lazy"><span class="tx"><b>Mechanics</b><em>combat &amp; systems</em><i>Combat primer, the Ring, spycraft, raiding, settings</i></span></a><a class="ptile wide" href="changes.html"><img src="portraits/highwaymen.png" alt="" loading="lazy"><span class="tx"><b>Changes</b><em>1 changed</em><i>What changed in the latest update, by faction</i></span></a></section>
       <section class="pnew"><div class="nt"><h2>New to the field in 3.3.7</h2><p><b>1</b> units rebalanced &middot; <b>0</b> added &middot; <b>0</b> removed since 3.3.6.</p><a href="changes.html">See every change &rarr;</a></div></section>
     </div>
@@ -130,10 +155,11 @@
   var form = document.querySelector('.psearch');
   var body = document.querySelector('.pbody');
   var results = document.getElementById('results');
-  var INDEX = null, loading = false;
+  var INDEX = null, loading = false, expG = {}, sel = -1;
   var KORDER = ['Unit', 'Faction', 'Building', 'Trait', 'Retinue', 'Hero', 'Ability', 'Province', 'Event', 'Mechanics'];
   function esc(x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function load(cb) {
+    if (window.AGO_SEARCH) { INDEX = window.AGO_SEARCH; cb && cb(); return; }
     if (INDEX) { cb && cb(); return; }
     if (loading) return;
     loading = true;
@@ -144,7 +170,7 @@
   }
   function run(raw) {
     var q = raw.trim().toLowerCase();
-    if (q.length < 2) { results.hidden = true; results.innerHTML = ''; body.hidden = false; return; }
+    if (q.length < 2) { results.hidden = true; results.innerHTML = ''; body.hidden = false; sel = -1; return; }
     if (!INDEX) { load(function () { run(input.value); }); return; }
     var hits = [];
     for (var i = 0; i < INDEX.length; i++) {
@@ -154,32 +180,169 @@
     }
     hits.sort(function (a, b) { return a[0] - b[0] || a[1].t.length - b[1].t.length; });
     body.hidden = true; results.hidden = false;
-    if (!hits.length) { results.innerHTML = '<p class="nores">No matches for &ldquo;' + esc(raw.trim()) + '&rdquo;.</p>'; return; }
+    if (!hits.length) { results.innerHTML = '<p class="nores">No matches for &ldquo;' + esc(raw.trim()) + '&rdquo;.</p>'; sel = -1; return; }
     var byk = {};
     for (var j = 0; j < hits.length; j++) { var x = hits[j][1]; (byk[x.k] = byk[x.k] || []).push(x); }
-    var html = '', SHOW = 8;
+    var html = '', SHOW = 8, idx = 0;
     for (var ki = 0; ki < KORDER.length; ki++) {
       var k = KORDER[ki], arr = byk[k];
       if (!arr) continue;
+      var lim = expG[k] ? arr.length : SHOW;
       html += '<div class="rgroup"><h3>' + k + ' <span>' + arr.length + '</span></h3>';
-      for (var m = 0; m < Math.min(arr.length, SHOW); m++) {
+      for (var m = 0; m < Math.min(arr.length, lim); m++) {
         var it = arr[m];
-        html += '<a href="' + it.u + '">' + esc(it.t) + (it.c ? ' <span class="rc">' + esc(it.c) + '</span>' : '') + '</a>';
+        html += '<a class="' + (idx === sel ? 'sel' : '') + '" href="' + it.u + '">' + esc(it.t) + (it.c ? ' <span class="rc">' + esc(it.c) + '</span>' : '') + '</a>';
+        idx++;
       }
-      if (arr.length > SHOW) html += '<span class="rmore">+' + (arr.length - SHOW) + ' more</span>';
+      if (arr.length > lim) html += '<button type="button" class="rmore" data-more="' + k + '">+' + (arr.length - lim) + ' more</button>';
       html += '</div>';
     }
     results.innerHTML = html;
+    var activeA = results.querySelector('a.sel');
+    if (activeA) activeA.scrollIntoView({ block: 'nearest' });
   }
   input.addEventListener('focus', function () { load(); });
-  input.addEventListener('input', function () { run(input.value); });
-  input.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { input.value = ''; run(''); } });
+  input.addEventListener('input', function () { expG = {}; sel = 0; run(input.value); });
+  input.addEventListener('keydown', function (ev) {
+    var links = results.hidden ? [] : results.querySelectorAll('a');
+    if (ev.key === 'Escape') { input.value = ''; run(''); }
+    else if (ev.key === 'ArrowDown' && links.length) { ev.preventDefault(); sel = (sel + 1) % links.length; run(input.value); }
+    else if (ev.key === 'ArrowUp' && links.length) { ev.preventDefault(); sel = (sel - 1 + links.length) % links.length; run(input.value); }
+  });
+  results.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.rmore');
+    if (btn) { expG[btn.dataset.more] = true; run(input.value); }
+  });
   form.addEventListener('submit', function (ev) {
-    var a = results.hidden ? null : results.querySelector('a');
+    var a = results.hidden ? null : (results.querySelector('a.sel') || results.querySelector('a'));
     if (a) { ev.preventDefault(); location.href = a.getAttribute('href'); }
   });
+
+  var brow = document.getElementById('brow'), bp = document.getElementById('brow-prev'), bn = document.getElementById('brow-next');
+  var bfl = document.getElementById('brow-fl'), bfr = document.getElementById('brow-fr'), bpr = document.getElementById('brow-prog');
+  if (brow && bp && bn) {
+    function syncBrow() {
+      var max = Math.max(0, brow.scrollWidth - brow.clientWidth);
+      var sl = brow.scrollLeft;
+      bp.disabled = sl <= 6;
+      bn.disabled = sl >= max - 6;
+      if (bfl) bfl.style.opacity = sl > 6 ? '1' : '0';
+      if (bfr) bfr.style.opacity = sl < max - 6 ? '1' : '0';
+      if (bpr) {
+        var pct = brow.scrollWidth ? Math.min(100, Math.max(12, ((sl + brow.clientWidth) / brow.scrollWidth) * 100)) : 100;
+        bpr.style.width = pct.toFixed(1) + '%';
+      }
+    }
+    bp.addEventListener('click', function () { brow.scrollBy({ left: -320, behavior: 'smooth' }); });
+    bn.addEventListener('click', function () { brow.scrollBy({ left: 320, behavior: 'smooth' }); });
+    brow.addEventListener('scroll', syncBrow, { passive: true });
+    window.addEventListener('resize', syncBrow);
+    syncBrow();
+  }
 })();
 </script>
 <script>(function(){var LQ=[{"q":"'And he that breaks a thing to find out what it is has left the path of wisdom.'","a":"Gandalf the Grey, The Council of Elrond"},{"q":"He now was destroyed; but Gothmog, the lieutenant of Morgul, had flung them into the fray; Easterlings with axes, and Variags of Khand.","a":"about the Witch-king, The Battle of the Pelennor Fields"},{"q":"'New in the very hour of his great designs the heir of Isildur and the Sword are revealed; for I showed the blade re-forged to him.'","a":"Aragorn about Sauron, The Passing of the Grey Company"},{"q":"'Those who made them did not desire strength or domination or hoarded wealth, but understanding, making, and healing, to preserve all things unstained.'","a":"Elrond about the Elven Rings, The Council of Elrond"},{"q":"For Radagast, the fourth, became enamoured of the many beasts and birds that dwelt in Middle-earth, and forsook Elves and Men, and spent his days among the wild creatures.","a":"Unfinished Tales"},{"q":"'Hope often deceives... Yet twice blessed is help unlooked for.'","a":"Éomer King of the Mark, The Battle of the Pelennor Fields"},{"q":"'There are some things that it is better to begin than to refuse, even though the end may be dark.'","a":"Aragorn, The Riders of Rohan"},{"q":"'It would comfort us to know that others fought also with all the means that they have.'","a":"Boromir of Gondor, The Council of Elrond"},{"q":"'Not nice; very cruel wicked Men they look. Almost as bad as Orcs, and much bigger.'","a":"Sméagol, The Black Gate is Closed"},{"q":"'And He hated Isildur's city.'","a":"Gollum about Sauron, The Black Gate is Closed"},{"q":"'I don't know half of you half as well as I should like; and I like less than half of you half as well as you deserve.'","a":"Bilbo to his guests, A Long-expected Party"},{"q":"'Arise, arise, Riders of Théoden! Fell deeds awake; fire and slaughter! Spear shall be shaken, shield splintered, a sword-day, a red day, ere the sun rises! Ride now, ride now! Ride to Gondor!'","a":"King Théoden, The Ride of the Rohirrim"},{"q":"'Fealty with love, valour with honour, oath-breaking with vengeance.'","a":"Steward Denethor II, Minas Tirith"},{"q":"That country had of old been named Lindon by the Ñoldor, and this name it bore thereafter; and many of the Eldar still dwelt there...","a":"Of the Rings of Power and the Third Age"},{"q":"'Now let thy children beware! For there shall walk a power in the forests whose wrath they will arouse at their peril.'","a":"Yavanna about Dwarves and Ents, Quenta Silmarillion"},{"q":"'Baruk Khazâd! Khazâd ai-mênu!'","a":"'Axes of the Dwarves! The Dwarves are upon you!', Helm's Deep"},{"q":"...Quendi who came into the hands of Melkor... breed the hideous race of the Orcs in envy and mockery of the Elves, of whom they were afterwards the bitterest foes.","a":"Quenta Silmarillion"},{"q":"...tall and proud and noble, as all the men that he had yet seen in that land; and with a glitter in his eye as he thought of the battle.","a":"Pippin about Beregond, Minas Tirith"},{"q":"No tale has told what Morgoth thought in his heart at the tidings that Fëanor, his bitterest foe, had brought a host out of the West.","a":"Ñoldor return to Middle-earth, Quenta Silmarillion"},{"q":"'...the days of Gondor are numbered, and the walls of Minas Tirith are doomed, so great is His strength and malice.'","a":"Damrod, Ithilien ranger, Of Herbs and Stewed Rabbit"},{"q":"Many now fled to the Havens and took refuge behind Círdan's walls, and the mariners passed up and down the coast and harried the enemy with swift landings.","a":"Quenta Silmarillion"},{"q":"'And those places might have fallen, I think, if Sauron had thrown all his power against them first, and not spent more than half of it in the assault on Gondor.'","a":"Gandalf about Lórien and Rivendell, Unfinished Tales"},{"q":"'A small oversight; but it proved fatal. Small oversights often do.'","a":"Gandalf the White, Unfinished Tales"},{"q":"...its occupation in the Third Age by the Orcs of Sauron was one of the chief reasons for their great hatred of the Orcs.","a":"the Dwarves lost Mount Gundabad, The Peoples of Middle-earth"},{"q":"...the Elf-friends... haven was Pelargir above the mouths of Anduin the Great.","a":"Akallabêth - The Downfall of Númenor"},{"q":"...and the Winged Crown of the Kings of Men was held in awe by people of many lands and tongues.","a":"Gondor, Of the Rings of Power and the Third Age"},{"q":"That was the manner of Orcs, who were most often dismayed when their prey could turn and bite.","a":"Unfinished Tales; The Disaster of the Gladden Fields"},{"q":"For Sauron himself was filled with great fear at the wrath of the Valar, and the doom that Eru laid upon sea and land.","a":"Akallabêth - The Downfall of Númenor"},{"q":"The Orcs might pay five to one in this exchange, but it was too cheap.","a":"Isildur's last battle, Unfinished Tales"},{"q":"Those who used the Nine Rings became mighty in their day, kings, sorcerers, and warriors of old.","a":"Of the Rings of Power and the Third Age"},{"q":"The chief city of this southern realm was Osgiliath, through the midst of which the Great River flowed.","a":"Gondor, Of the Rings of Power and the Third Age"},{"q":"‘This I will have as were-gild for my father's death, and my brothers. Was it not I that dealt the Enemy his death-blow?'","a":"Isildur about the One, Of the Rings of Power and the Third Age"},{"q":"Minas Anor endured, and it was named anew Minas Tirith, the Tower of Guard.","a":"Of the Rings of Power and the Third Age"},{"q":"Dwarves still laboured in the hills and wrought with patient craft works of metal and stone that none now can rival.","a":"Of the Rings of Power and the Third Age"},{"q":"Orcs were mustering, and far to the east and the south the wild peoples were arming.","a":"Of the Rings of Power and the Third Age"},{"q":"'...They grew immensely rich and famous, and my grandfather was King under the Mountain again and treated with great reverence by the mortal men.'","a":"Thorin II Oakenshield, The Hobbit"},{"q":"...around and beneath the great mountain Gundabad of the North, where was their capital, a vast host was assembled ready to sweep down in time of storm unawares upon the South.","a":"the Orcs of the Misty Mountains, The Hobbit"},{"q":"'Already war is gathering on his eastern borders. If we make no answer, the Enemy may move Men of his rule to assail King Brand, and Dáin also.'","a":"Glóin about Dale, The Council of Elrond"},{"q":"'Yes, you saw him for a moment as he is upon the other side: one of the mighty of the Firstborn. He is an Elf-lord of a house of princes.'","a":"Gandalf about Glorfindel, Many Meetings"},{"q":"The remnants of the Dúnedain of the North become rangers and errants, living largely in hiding, but waging ceaseless war on all evil things that still are abroad in the land.","a":"The Peoples of Middle-earth"},{"q":"'It recalled to me the glory of the Elder Days and the hosts of Beleriand, so many great princes and captains were assembled.'","a":"Elrond about the Last Alliance, The Council of Elrond"},{"q":"The sons of Denethor resisted the Ringwraiths but were defeated by the Black Captain... but they still held West Osgiliath.","a":"The Heirs of Elendil"},{"q":"'...there is something else there. A great cave-troll, I think, or more than one.'","a":"Gandalf, The Bridge of Khazad-dûm"},{"q":"'I would not take this thing... Not were Minas Tirith falling in ruin and I alone could save her, so, using the weapon of the Dark Lord for her good and my glory.'","a":"Faramir to Frodo, The Window on the West"},{"q":"They have long ceased to fear the might of Gondor, and they have allied them with the Enemy, and now make a heavy stroke in his cause.","a":"the Corsairs of Umbar, Minas Tirith"},{"q":"It was soon after Thengel's return that Saruman declared himself Lord of Isengard and began to give trouble to Rohan, encroaching on its borders and supporting its enemies.","a":"The House of Eorl"},{"q":"'Come here, and I'll squeeze your eyes out, like I did to Radbug just now.'","a":"Shagrat, Orc commander, The Tower of Cirith Ungol"},{"q":"...wrought of steel and iron, and guarded with towers and bastions of indomitable stone, yet it was the key, the weakest point in all that high and impenetrable wall.","a":"the Gate of Minas Tirith, The Siege of Gondor"},{"q":"'But Isengard cannot fight Mordor, unless Saruman first obtains the Ring. That he will never do now. He does not yet know his peril.'","a":"Gandalf the White, The White Rider"},{"q":"...Uglúk was overtaken and brought to bay at the very edge of Fangorn. There he was slain at last by Éomer, the Third Marshal of the Mark, who dismounted and fought him sword to sword.","a":"The Uruk-hai"},{"q":"Then Boromir had come leaping through the trees. He had made them fight. He slew many of them and the rest fled.","a":"about the Orcs, The Departure of Boromir"},{"q":"Then Gil-galad and Elendil passed into Mordor and encompassed the stronghold of Sauron; and they laid siege to it for seven years...","a":"Of the Rings of Power and the Third Age"},{"q":"Down from the hills on either side of the Morannon poured Orcs innumerable.","a":"The Black Gate Opens"},{"q":"Defeated in the Wold and cut off from the south... and was then suddenly assailed by the Orc-host that pressed it towards the Anduin.","a":"Gondor's northern army, The House of Eorl"},{"q":"For each they had provided a hood and cloak, made according to his size, of the light but warm silken stuff that the Galadhrim wove.","a":"gifts to the Fellowship, Farewell to Lórien"},{"q":"'They were many and fierce, but they came from over the mountains, and were unused to the woods.'","a":"Legolas about an Orc attack, The Council of Elrond"},{"q":"'...we came to Linhir... there men of Lamedon contested the fords with fell folk of Umbar and Harad who sailed up the river.'","a":"Legolas about Gondor, The Last Debate"},{"q":"'Those were happier days, when there was still close friendship at times between folk of different race, even between Dwarves and Elves.'","a":"Gandalf at Moria's gate, A Journey in the Dark"},{"q":"...the Orcs came down upon Erebor as soon as they heard of the return of the Dwarves; and they were led by Bolg, son of that Azog whom Dáin slew in his youth.","a":"The Hobbit"},{"q":"'Your bow, Legolas! Bend it! Get Ready! It is Saruman. Do not let him speak, or put a spell upon us! Shoot first!'","a":"Gimli son of Glóin, The White Rider"},{"q":"'It could be beaten like copper, and polished like glass; and the Dwarves could make of it a metal, light and yet harder than tempered steel.'","a":"Gandalf about Mithril, A Journey in the Dark"},{"q":"All the power of the Dark Lord was in motion.","a":"The Breaking of the Fellowship"},{"q":"His will was set, and only death would break it.","a":"Samwise Gamgee, Mount Doom"},{"q":"A look of wild hatred came into Wormtongue's red eyes. 'You told me to; you made me do it.'","a":"to Saruman, The Scouring of the Shire"},{"q":"...it was the face of one without hope who goes in search of death.","a":"Dernhelm, The Muster of Rohan"},{"q":"...and wild Southron men with red banners, shouting with harsh tongues, surging up, overtaking the retreat.","a":"The Siege of Gondor"},{"q":"Amid them strode a man tall and strong. His shield was red. As he came to the valley's brink, he set to his lips a great black horn and blew a ringing blast.","a":"Erkenbrand, Lord of Westfold, Helm's Deep"},{"q":"'Well now, what about a smoke, while you tell us what has been happening in the Shire?'","a":"Pippin to Hob, The Scouring of the Shire"},{"q":"...and a power and terror seemed to be in it and to go before it.","a":"the Balrog, The Bridge of Khazad-dûm"},{"q":"'It is long since we had any hope.'","a":"Faramir, The Window on the West"},{"q":"So great an army had never issued from that vale since the days of Isildur's might... and yet it was but one and not the greatest of the hosts that Mordor now sent forth.","a":"Morgul Vale, The Stairs of Cirith Ungol"},{"q":"All the lands were grey and still; and ever the shadow deepened before them, and hope waned in every heart.","a":"clouds from Mordor, The Muster of Rohan"},{"q":"'Four thousands I sent marching from Pelargir through Lossarnach two days ago.'","a":"Aragorn, The Last Debate"},{"q":"So it was that Bard's messengers found him now marching with many spearmen and bowmen.","a":"The Army of Laketown, The Hobbit"},{"q":"Behind the arrows a thousand of their spearmen leapt down and charged.","a":"the Silvan Elves, The Hobbit"},{"q":"He was a captain that men would follow, that he would follow, even under the shadow of the black wings.","a":"Pippin about Faramir, The Siege of Gondor"},{"q":"'...round Mirkwood in the North you would be right among the slopes of the Grey Mountains, and they are simply stiff with Goblins...'","a":"Gandalf, The Hobbit"},{"q":"If the Steward thought of the Stone when he gave Orthanc to Saruman, he probably thought that it could be in no safer hands than those of the head of the Council opposed to Sauron.","a":"Unfinished Tales; The Palantíri"},{"q":"'...I looked on Aragorn and thought how great and terrible a Lord he might have become in the strength of his will, had he taken the Ring to himself.'","a":"Legolas Greenleaf, The Last Debate"},{"q":"'There is a connexion with Bilbo's old adventures, and the Riders are looking, or perhaps one ought to say searching, for him or for me.'","a":"Frodo, A Conspiracy Unmasked"},{"q":"'Far off yet is his doom, and not by the hand of man will he fall.'","a":"Glorfindel about the Witch-king, Gondor and the Heirs of Anárion"},{"q":"He rode in the host of the Rohirrim, and fought for the Lord of Gondor by land and by sea.","a":"The Tale of Aragorn and Arwen"},{"q":"'The hammer will at least keep the arms strong, until they can wield sharper tools again.'","a":"Thorin Oakenshield settles, Durin's Folk"},{"q":"They can tunnel and mine as well as any but the most skilled Dwarves, when they take the trouble, though they are usually untidy and dirty.","a":"Goblins, The Hobbit"},{"q":"Now it seemed that a great Goblin-raid had been planned for that very night.","a":"The Hobbit"},{"q":"The Dwarves are exceedingly strong for their height, but most of these were strong even for Dwarves.","a":"Dáin's warriors, The Hobbit"},{"q":"Once again, the Goblins were stricken in the valley; and they were piled in heaps till Dale was dark and hideous with their corpses.","a":"The Hobbit"},{"q":"Suddenly he saw, too, that there were spiders huge and horrible sitting in the branches above him...","a":"Bilbo in Mirkwood, The Hobbit"},{"q":"'I have returned from the Northern Fences,' said the Elf, `and I am sent now to be your guide again.'","a":"Haldir, Farewell to Lórien"},{"q":"But those who fell in Azanulbizar were honoured in memory, and to this day a Dwarf will say proudly of one of his sires: 'He was a burned Dwarf', and that is enough.","a":"Durin's Folk"},{"q":"...were of Númenórean blood hardly less pure than that of the kings, and undoubtedly had some share in the actual blood of Elendil and Anárion.","a":"the Stewards, The Peoples of Middle-earth"},{"q":"'It is said that their lords were men of Númenor who had fallen into dark wickedness; to them the Enemy had given rings of power, and he had devoured them...'","a":"Faramir about the Nazgûl, The Forbidden Pool"},{"q":"'...if we get a chance, you and me'll slip off and set up somewhere on our own... somewhere where there's good loot nice and handy, and no big bosses.'","a":"Gorbag to Shagrat, The Choices of Master Samwise"},{"q":"'We have come all the way from the Mines to kill and avenge our folk. I wish to kill, and then go back north.'","a":"the Raiders from Moria, The Uruk-hai"},{"q":"'Alas! it has come more swiftly than I guessed. The Goblins are upon you! Bolg of the North is coming, O Dáin! whose father you slew in Moria.'","a":"Gandalf, The Hobbit"}];var p=LQ[Math.floor(Math.random()*LQ.length)];var el=document.getElementById("lq");if(el&&p)el.innerHTML="<i>"+p.q+"</i>"+(p.a?" &mdash; "+p.a:"");})();</script>
+<script>(function(){
+  var rail=document.querySelector('.rail'),mbtn=document.getElementById('rail-menu-btn');
+  if(rail&&mbtn){
+    mbtn.addEventListener('click',function(){
+      var open=rail.classList.toggle('menu-open');
+      mbtn.setAttribute('aria-expanded',String(open));
+      mbtn.textContent=open?'Close':'Menu';
+    });
+    rail.querySelectorAll('nav a').forEach(function(a){
+      a.addEventListener('click',function(){rail.classList.remove('menu-open');mbtn.setAttribute('aria-expanded','false');mbtn.textContent='Menu';});
+    });
+  }
+  var btt=document.createElement('button');
+  btt.type='button';btt.className='btt-btn';btt.hidden=true;btt.setAttribute('aria-label','Back to top');btt.innerHTML='&uarr;';
+  btt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  document.body.appendChild(btt);
+  var onScroll=function(){btt.hidden=window.scrollY<420;};
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var KORDER=['Unit','Faction','Building','Trait','Retinue','Hero','Ability','Province','Event','Mechanics'];
+  var INDEX=null,loading=false,selIdx=0,expGroups={},lastFocus=null;
+  var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  var wrap=document.createElement('div');
+  wrap.id='cmdk';wrap.className='cmdk-backdrop';wrap.hidden=true;wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Search compendium');
+  wrap.innerHTML='<div class="cmdk-box"><div class="cmdk-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cmdk-q" placeholder="Search units, factions, buildings, traits, regions, events\\u2026" autocomplete="off"><button type="button" class="cmdk-esc" id="cmdk-x">Esc</button></div><div class="cmdk-body" id="cmdk-res"><div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div></div><div class="cmdk-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate &middot; <kbd>&crarr;</kbd> Open &middot; <kbd>Esc</kbd> Close</span><span>Shortcut: <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span></div></div>';
+  document.body.appendChild(wrap);
+  var inp=document.getElementById('cmdk-q'),res=document.getElementById('cmdk-res');
+  function loadIdx(cb){
+    if(window.AGO_SEARCH){INDEX=window.AGO_SEARCH;cb&&cb();return;}
+    if(loading){var t=setInterval(function(){if(window.AGO_SEARCH){clearInterval(t);INDEX=window.AGO_SEARCH;cb&&cb();}},40);return;}
+    loading=true;
+    var s=document.createElement('script');s.src='search-index.js';
+    s.onload=function(){INDEX=window.AGO_SEARCH||[];cb&&cb();};
+    document.head.appendChild(s);
+  }
+  function renderCmdk(){
+    var raw=inp.value,q=raw.trim().toLowerCase();
+    if(q.length<2){res.innerHTML='<div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div>';return;}
+    if(!INDEX){res.innerHTML='<div class="cmdk-empty">Loading index\\u2026</div>';loadIdx(renderCmdk);return;}
+    var hits=[];
+    for(var i=0;i<INDEX.length;i++){
+      var e=INDEX[i],n=e.t.toLowerCase(),p=n.indexOf(q);
+      if(p<0)continue;
+      hits.push([p===0?0:(n.charAt(p-1)===' '?1:2),e]);
+    }
+    hits.sort(function(a,b){return a[0]-b[0]||a[1].t.length-b[1].t.length;});
+    if(!hits.length){res.innerHTML='<div class="cmdk-empty">No matches for &ldquo;'+esc(raw.trim())+'&rdquo;.</div>';return;}
+    var byk={};
+    for(var j=0;j<hits.length;j++){var x=hits[j][1];(byk[x.k]=byk[x.k]||[]).push(x);}
+    var html='',SHOW=6,totalShown=0;
+    for(var ki=0;ki<KORDER.length;ki++){
+      var k=KORDER[ki],arr=byk[k];if(!arr)continue;
+      var lim=expGroups[k]?arr.length:SHOW;
+      html+='<div class="cmdk-grp"><h3>'+k+' <span>'+arr.length+'</span></h3>';
+      for(var m=0;m<Math.min(arr.length,lim);m++){
+        var it=arr[m];
+        html+='<a class="cmdk-item'+(totalShown===selIdx?' sel':'')+'" data-i="'+totalShown+'" href="'+it.u+'"><span>'+esc(it.t)+'</span>'+(it.c?'<span class="cmdk-c">'+esc(it.c)+'</span>':'')+'</a>';
+        totalShown++;
+      }
+      if(arr.length>lim)html+='<button type="button" class="cmdk-more" data-more="'+k+'">+'+(arr.length-lim)+' more</button>';
+      html+='</div>';
+    }
+    if(selIdx>=totalShown)selIdx=0;
+    res.innerHTML=html;
+    var activeEl=res.querySelector('.cmdk-item.sel');
+    if(activeEl)activeEl.scrollIntoView({block:'nearest'});
+  }
+  function openCmdk(){
+    lastFocus=document.activeElement;
+    wrap.hidden=false;
+    loadIdx();
+    inp.focus();inp.select();
+    renderCmdk();
+  }
+  function closeCmdk(){
+    if(wrap.hidden)return;
+    wrap.hidden=true;
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-cmdk-open]')){openCmdk();return;}
+    if(e.target===wrap||e.target.closest('#cmdk-x')){closeCmdk();return;}
+    var more=e.target.closest('.cmdk-more');
+    if(more){expGroups[more.dataset.more]=true;renderCmdk();inp.focus();}
+  });
+  inp.addEventListener('input',function(){selIdx=0;expGroups={};renderCmdk();});
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement&&document.activeElement.tagName)||'';
+    var inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(document.activeElement&&document.activeElement.isContentEditable);
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();wrap.hidden?openCmdk():closeCmdk();return;}
+    if(e.key==='/'&&!inField&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&wrap.hidden){e.preventDefault();openCmdk();return;}
+    if(wrap.hidden){
+      if(e.key==='Escape'&&rail&&rail.classList.contains('menu-open')){rail.classList.remove('menu-open');if(mbtn){mbtn.setAttribute('aria-expanded','false');mbtn.textContent='Menu';}}
+      return;
+    }
+    var items=res.querySelectorAll('.cmdk-item');
+    if(e.key==='Escape'){e.preventDefault();closeCmdk();}
+    else if(e.key==='ArrowDown'&&items.length){e.preventDefault();selIdx=(selIdx+1)%items.length;renderCmdk();}
+    else if(e.key==='ArrowUp'&&items.length){e.preventDefault();selIdx=(selIdx-1+items.length)%items.length;renderCmdk();}
+    else if(e.key==='Enter'&&items[selIdx]){e.preventDefault();location.href=items[selIdx].getAttribute('href');}
+  });
+})();</script>
 </body>
 </html>
