@@ -3421,6 +3421,7 @@ document.getElementById('cards').addEventListener('click', (e) => {
   if (card) openDossier(Number(card.dataset.id), true);
 });
 document.getElementById('cards').addEventListener('keydown', (e) => {
+  if (e.target.closest('[data-pin]')) return;
   const card = e.target.closest('.warcard');
   if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDossier(Number(card.dataset.id), true); }
 });

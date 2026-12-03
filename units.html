@@ -984,6 +984,7 @@ document.getElementById('cards').addEventListener('click', (e) => {
   if (card) openDossier(Number(card.dataset.id), true);
 });
 document.getElementById('cards').addEventListener('keydown', (e) => {
+  if (e.target.closest('[data-pin]')) return;
   const card = e.target.closest('.warcard');
   if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDossier(Number(card.dataset.id), true); }
 });
@@ -1347,7 +1348,7 @@ if (location.hash) {
   var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
   var wrap=document.createElement('div');
   wrap.id='cmdk';wrap.className='cmdk-backdrop';wrap.hidden=true;wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Search compendium');
-  wrap.innerHTML='<div class="cmdk-box"><div class="cmdk-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cmdk-q" placeholder="Search units, factions, buildings, traits, regions, events\\u2026" autocomplete="off"><button type="button" class="cmdk-esc" id="cmdk-x">Esc</button></div><div class="cmdk-body" id="cmdk-res"><div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div></div><div class="cmdk-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate &middot; <kbd>&crarr;</kbd> Open &middot; <kbd>Esc</kbd> Close</span><span>Shortcut: <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span></div></div>';
+  wrap.innerHTML='<div class="cmdk-box"><div class="cmdk-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cmdk-q" placeholder="Search units, factions, buildings, traits, regions, events\u2026" autocomplete="off"><button type="button" class="cmdk-esc" id="cmdk-x">Esc</button></div><div class="cmdk-body" id="cmdk-res"><div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div></div><div class="cmdk-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate &middot; <kbd>&crarr;</kbd> Open &middot; <kbd>Esc</kbd> Close</span><span>Shortcut: <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span></div></div>';
   document.body.appendChild(wrap);
   var inp=document.getElementById('cmdk-q'),res=document.getElementById('cmdk-res');
   function loadIdx(cb){
@@ -1361,7 +1362,7 @@ if (location.hash) {
   function renderCmdk(){
     var raw=inp.value,q=raw.trim().toLowerCase();
     if(q.length<2){res.innerHTML='<div class="cmdk-empty">Type at least 2 characters to search across the entire compendium.</div>';return;}
-    if(!INDEX){res.innerHTML='<div class="cmdk-empty">Loading index\\u2026</div>';loadIdx(renderCmdk);return;}
+    if(!INDEX){res.innerHTML='<div class="cmdk-empty">Loading index\u2026</div>';loadIdx(renderCmdk);return;}
     var hits=[];
     for(var i=0;i<INDEX.length;i++){
       var e=INDEX[i],n=e.t.toLowerCase(),p=n.indexOf(q);
