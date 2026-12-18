@@ -320,7 +320,7 @@ Search in Elvish or English, or open a word to see what it is made of and where 
 '''
 
 PAGE_CSS = r'''
-main.lex { max-width: 980px; }
+main.lex { max-width: 980px; --lxc: clamp(120px, 22vw, 200px); }
 .lx-intro { max-width: none; color: var(--ink-soft); }
 .lx-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 6px; position: sticky; top: 0; z-index: 5;
   background: var(--parchment); padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -334,28 +334,39 @@ main.lex { max-width: 980px; }
 .lx-lang { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
   border-bottom: 2px solid var(--line-dark); margin: 22px 0 4px; padding-bottom: 3px; }
 .lx-lang span { font-family: var(--serif); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); margin-left: 8px; }
-.lx { display: grid; grid-template-columns: minmax(120px, 210px) 1fr auto; gap: 2px 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.lx { display: grid; grid-template-columns: var(--lxc) 1fr auto; gap: 2px 14px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .lx:hover { background: rgba(255,252,240,.7); }
-.lx.open { background: #faf3df; border-bottom-color: transparent; }
+.lx.open { background: var(--panel); border-bottom-color: transparent; box-shadow: inset 3px 0 var(--accent); padding-top: 14px; }
 .lx-f { font-weight: 600; font-style: italic; }
 .lx-f .mk { font-style: normal; color: var(--ink-soft); font-weight: 400; }
 .lx-g { color: var(--ink); }
 .lx-g .sp { color: var(--ink-soft); font-size: 13px; font-style: italic; margin-right: 6px; }
-.lx-m { text-align: right; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
-.lx-m .lc { display: inline-block; border-left: 3px solid; padding-left: 5px; }
+.lx.open .lx-f { font-size: 22px; line-height: 1.15; color: var(--accent); }
+.lx.open .lx-g { font-size: 17px; }
+.lx.open .lx-u { display: none; }
+.lx-m { text-align: right; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lx-m .lc { margin-left: 8px; }
+.lx-m .lc::before { content: ''; display: inline-block; border: 3px solid; border-color: inherit; border-radius: 50%; margin: 0 5px 1px 0; }
 .p-late { border-color: #3d7a4f; } .p-middle { border-color: #a8741a; } .p-early { border-color: #a4472d; }
 .lx-u { grid-column: 2 / 4; font-size: 13px; color: var(--ink-soft); }
-.lx-d { background: #faf3df; border-bottom: 1px solid var(--line-dark); padding: 4px 14px 12px 22px; font-size: 14.5px; }
-.lx-d .row { margin: 6px 0; max-width: 80ch; }
-.lx-d .row > b { font-family: var(--display); font-weight: 600; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-right: 6px; }
-.lx-d a, .lx-d .go { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); cursor: pointer; }
-.lx-d .notes { max-width: 80ch; } .lx-d .notes p { margin: 4px 0; }
+/* the open entry: labels sit under the headword, text under the gloss */
+.lx-d { background: var(--panel); box-shadow: inset 3px 0 var(--accent); border-bottom: 1px solid var(--line-dark); padding: 2px 10px 14px; font-size: 14.5px; line-height: 1.55; }
+.lx-d .dl { display: grid; grid-template-columns: var(--lxc) minmax(0, 68ch); gap: 0 14px; align-items: baseline; padding: 3px 0; }
+.lx-d .dl > b { font-family: var(--display); font-weight: 600; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.lx-d .sep { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
+.lx-d a, .lx-d .go { color: var(--accent); text-decoration: none; cursor: pointer; }
+.lx-d a:hover, .lx-d .go:hover { text-decoration: underline; }
+.lx-d .notes p { margin: 0 0 6px; } .lx-d .notes p:last-child { margin: 0; }
+.lx-d .use { display: grid; grid-template-columns: 6em 1fr; gap: 0 8px; align-items: baseline; }
+.lx-d .use .kind { font-size: 12.5px; font-style: italic; }
+.lx-d .use a { color: var(--ink); }
+.lx-d .use a:hover { color: var(--accent); }
 .lx-d .kind { color: var(--ink-soft); }
-.lx-d .src { font-size: 12.5px; font-style: italic; color: var(--ink-soft); }
+.lx-d .src { font-size: 12.5px; color: var(--ink-soft); }
 .lx-more { display: block; margin: 12px auto; font: inherit; padding: 6px 14px; border: 1px solid var(--line-dark); background: #fffaf0; cursor: pointer; }
 .lx-empty { padding: 18px; text-align: center; font-style: italic; color: var(--ink-soft); }
 @media (max-width: 900px) { .lx-bar { position: static; } }  /* the rail becomes a sticky top bar there */
-@media (max-width: 620px) { .lx { grid-template-columns: 1fr auto; } .lx-g { grid-column: 1 / 3; } .lx-u { grid-column: 1 / 3; } }
+@media (max-width: 620px) { .lx { grid-template-columns: 1fr auto; } .lx-g { grid-column: 1 / 3; } .lx-u { grid-column: 1 / 3; } .lx-d .dl { grid-template-columns: 1fr; } }
 '''
 
 PAGE_JS = r'''
@@ -398,32 +409,34 @@ function chain(k, depth) {
   var d = W[k].d;
   return wlinkL(k) + (d && d.length ? ' &lt; ' + chain(d[0], depth - 1) : '');
 }
-function usesHtml(w) {
+function dl(label, body, cls) { return '<div class="dl' + (cls ? ' ' + cls : '') + '"><b>' + label + '</b><div>' + body + '</div></div>'; }
+function usesHtml(w, sep) {
   if (!w.u) return '';
-  function group(ns) {
+  function group(ns, tail) {
     var by = {};
     ns.forEach(function (n) { var u = U[n]; (by[u[0]] = by[u[0]] || []).push(u); });
-    return Object.keys(by).sort(function (a, b) { return a - b; }).map(function (k) {
-      return '<span class="kind">' + KL[K[k]] + ':</span> ' + by[k].map(function (u) {
-        return '<a href="' + esc(u[2]) + '">' + esc(u[1]) + '</a>'; }).join(', ');
-    }).join(' &nbsp;&middot;&nbsp; ');
+    var ks = Object.keys(by).sort(function (a, b) { return a - b; });
+    return ks.map(function (k, i) {
+      return '<div class="use"><span class="kind">' + KL[K[k]] + '</span><span>' + by[k].map(function (u) {
+        return '<a href="' + esc(u[2]) + '">' + esc(u[1]) + '</a>'; }).join(', ') + (i === ks.length - 1 ? tail : '') + '</span></div>';
+    }).join('');
   }
   var named = w.u.slice(0, w.k), told = w.u.slice(w.k), more = w.n - w.u.length;
-  return (named.length ? '<div class="row"><b>Named in the game</b>' + group(named) + '</div>' : '') +
-    (told.length ? '<div class="row"><b>Mentioned in</b>' + group(told) + (more > 0 ? ' <span class="kind">and ' + more + ' more</span>' : '') + '</div>' : '');
+  return (named.length ? dl('Named in the game', group(named, ''), sep ? 'sep' : '') : '') +
+    (told.length ? dl('Mentioned in', group(told, more > 0 ? ' <span class="kind">and ' + more + ' more</span>' : ''), sep && !named.length ? 'sep' : '') : '');
 }
 function detail(w) {
   var h = '';
-  if (w.e) h += '<div class="row"><b>Made of</b>' + w.e.map(wlink).join(' + ') + '</div>';
-  if (w.d) h += '<div class="row"><b>From</b>' + w.d.map(function (k) { return chain(k, 3); }).join('; ') + '</div>';
-  if (w.f) h += '<div class="row"><b>Forms</b>' + w.f.map(function (f) { return '<i>' + esc(f[0]) + '</i> <span class="kind">' + esc(f[1]) + '</span>'; }).join(', ') + '</div>';
-  if (w.c) h += '<div class="row"><b>Cognates</b>' + w.c.map(wlinkL).join(', ') + '</div>';
-  if (w.o) h += '<div class="row"><b>Other conceptions</b>' + w.o.map(function (k) {
-    return wlinkL(k) + ' <span class="kind">(' + L[W[k].l][1] + ')</span>'; }).join(', ') + '</div>';
-  if (w.t) h += '<div class="row notes">' + w.t + '</div>';
-  h += usesHtml(w);
-  h += '<div class="row src">' + (w.s ? 'Attested in ' + w.s.map(function (p) { return '<span title="' + esc(S[p] || p) + '">' + esc(p) + '</span>'; }).join(', ') + ' &middot; ' : '') +
-    '<a href="https://eldamo.org/content/words/word-' + w.i + '.html" target="_blank" rel="noopener">Eldamo entry</a></div>';
+  if (w.e) h += dl('Made of', w.e.map(wlink).join(' + '));
+  if (w.d) h += dl('From', w.d.map(function (k) { return chain(k, 3); }).join('; '));
+  if (w.f) h += dl('Forms', w.f.map(function (f) { return '<i>' + esc(f[0]) + '</i> <span class="kind">' + esc(f[1]) + '</span>'; }).join(', '));
+  if (w.c) h += dl('Cognates', w.c.map(wlinkL).join(', '));
+  if (w.o) h += dl('Other conceptions', w.o.map(function (k) {
+    return wlinkL(k) + ' <span class="kind">(' + L[W[k].l][1] + ')</span>'; }).join(', '));
+  if (w.t) h += dl('Notes', w.t, 'notes' + (h ? ' sep' : ''));
+  h += usesHtml(w, !!h);
+  h += dl('Sources', (w.s ? w.s.map(function (p) { return '<span title="' + esc(S[p] || p) + '">' + esc(p) + '</span>'; }).join(', ') + ' &middot; ' : '') +
+    '<a href="https://eldamo.org/content/words/word-' + w.i + '.html" target="_blank" rel="noopener">Eldamo entry</a>', 'src' + (h ? ' sep' : ''));
   return '<div class="lx-d">' + h + '</div>';
 }
 function row(w) {
@@ -432,7 +445,7 @@ function row(w) {
   return '<div class="lx' + (open ? ' open' : '') + '" data-i="' + w.x + '" id="w-' + w.i + '">' +
     '<div class="lx-f">' + (w.m ? '<span class="mk" title="Eldamo mark">' + esc(w.m) + '</span>' : '') + esc(w.v) + '</div>' +
     '<div class="lx-g">' + (w.p ? '<span class="sp">' + esc(SP[w.p] || w.p) + '</span>' : '') + esc(w.g || '') + '</div>' +
-    '<div class="lx-m">' + (w.n ? w.n + ' in game &middot; ' : '') + '<span class="lc p-' + L[w.l][1] + '">' + esc(L[w.l][0]) + '</span></div>' +
+    '<div class="lx-m">' + (w.n ? w.n + ' in game' : '') + (st.scope === 'ago' && !st.q ? '' : '<span class="lc p-' + L[w.l][1] + '">' + esc(L[w.l][0]) + '</span>') + '</div>' +
     (st.scope === 'ago' && !st.q && w.n ? '<div class="lx-u">' + (strong.length ? strong.join(', ') + (w.k > 4 ? '\u2026' : '') : 'mentioned in ' + w.n + (w.n > 1 ? ' texts' : ' text')) + '</div>' : '') +
     '</div>' + (open ? detail(w) : '');
 }
