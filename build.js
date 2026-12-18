@@ -6840,6 +6840,7 @@ const SITE_NAV = [
   ['regions.html', 'World', 'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'],
   ['annals.html', 'Annals', 'M7 4h10v13a3 3 0 0 1-3 3H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],
   ['mechanics.html', 'Mechanics', 'M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z'],
+  ['lexicon.html', 'Lexicon', 'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4v14h4zM6 8h5v1.5H6zm0 3h5v1.5H6z'], // page written by build-lexicon.py
   ['changes.html', 'Changes', 'M8 3l4 5H9v6H7V8H4zM16 21l-4-5h3v-6h2v6h3z'],
   ['about.html', 'About', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 8v8h2v-8zm0-4v2h2V6z'],
 ];

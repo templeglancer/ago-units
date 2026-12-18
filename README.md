@@ -77,6 +77,22 @@ are read from the committed factions.html / regions.html, so run it after
 
     py -3 build-lore.py --eldamo E:/Elvish-Dict/eldamo-data.xml --tg E:/Tolkien-Gateway/<dump>.xml.zst
 
+## Lexicon (lexicon.html, lexicon.js)
+
+**lexicon.html** is a dictionary of Tolkien's languages built from Eldamo
+(about 28,000 words; the fan-made Neo- forms are left out). It is tied to the
+game: every word found in a unit, settlement, province, faction, building,
+hero, retinue, trait or event name (or mentioned in their texts) lists those
+entries with links, and the default view is the game's own vocabulary by
+language. Words open to their elements, derivation, forms, other conceptions
+and Eldamo's notes; the lore boxes link their name etymologies here.
+
+`build-lexicon.py` writes both files from the committed pages, adds the
+Lexicon link to every page's rail (build.js has it in `SITE_NAV` too) and
+syncs `site.css?v=`. Run it after `node build.js`, then `build-lore.py`:
+
+    py -3 build-lexicon.py --eldamo E:/Elvish-Dict/eldamo-data.xml
+
 ## Rebuilding after a mod update
 
 The site is generated from:
