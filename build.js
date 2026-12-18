@@ -4550,6 +4550,7 @@ ${siteRail('factions.html')}
 
 <footer>Generated ${generated} from <code>campaign_descriptions.txt</code> &amp; <code>factionData.lua</code> &middot; ${model.factionPages.length} playable factions &middot; click a faction for its full campaign overview</footer>
 
+<script src="lore.js"></script>
 <script>
 const FAC = ${facJson};
 FAC.forEach((f, i) => { f.id = i; });
@@ -4672,6 +4673,7 @@ function cardHtml(f) {
     body = '<div class="fbody">' +
       '<div class="cols"><div class="col">' + descrHtml(f) + '</div>' +
       '<div class="col">' +
+      (window.tgLore ? tgLore(f.name, 'In the legendarium') : '') +
       (f.heir ? '<h3>Heir</h3><p>' + esc(f.heir) + '</p>' : '') +
       (f.wc.l ? '<h3>Victory conditions</h3><p>' + esc(f.wc.l) +
         (f.wc.s ? '<br><span class="dim">Short campaign: ' + esc(f.wc.s) + '</span>' : '') + '</p>' : '') +
@@ -5401,6 +5403,7 @@ ${siteRail('regions.html')}
 
 <footer>Generated ${generated} from <code>descr_regions.txt</code>, <code>descr_strat.txt</code> &amp; the eopData campaign scripts &middot; ${model.world.regions.length} provinces &middot; starting ownership, faiths and garrisons as of turn one</footer>
 
+<script src="lore.js"></script>
 <script>
 const REG = ${regJson};
 const MIN = ${minJson};
@@ -5456,6 +5459,12 @@ function detailHtml(r) {
   if (r.rebel) {
     parts.push('<div class="sec"><b>Local rebels</b>' + esc(r.rebel.n) +
       (r.rebel.units.length ? ' <span class="dim">—</span> ' + r.rebel.units.map(ulink).join(', ') : '') + '</div>');
+  }
+  // Tolkien Gateway / Eldamo lore for the settlement, and for its province when that is a different article
+  if (window.tgLore) {
+    const own = LORE[r.name], pv = r.prov !== r.name && LORE[r.prov];
+    const both = pv && (!own || own.t !== pv.t);
+    parts.push(tgLore(r.name, both && own ? r.name : '') + (both ? tgLore(r.prov, r.prov + ' (province)') : ''));
   }
   return '<tr class="detail"><td colspan="5">' + parts.join('') + '</td></tr>';
 }

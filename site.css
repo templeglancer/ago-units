@@ -428,6 +428,28 @@ main { animation: pageIn .45s ease both; }
 .btt-btn:hover { background: #2a2016; transform: translateY(-2px); }
 body.has-cmp .btt-btn { bottom: 64px; }
 
+/* ----------------------------------------------------------- lore boxes (lore.js: Tolkien Gateway + Eldamo) */
+.tglore {
+  margin: 10px 0 12px; padding: 6px 12px 6px; max-width: 90ch;
+  border-left: 3px solid var(--line-dark, #a89263);
+  background: rgba(255,252,240,.45);
+  font-size: 14.5px; line-height: 1.5;
+}
+.tglore p { margin: 4px 0; }
+.tglore .tgl-h {
+  font-family: var(--display); font-weight: 600; font-size: 10.5px;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--gold, #8a6d2f);
+}
+.tglore .tgl-et i { font-weight: 600; }
+.tglore .tgl-lang {
+  font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-soft, #5a4a38);
+}
+.tglore .tgl-parts { color: var(--ink-soft, #5a4a38); font-size: 13px; }
+.tglore .tgl-parts::before { content: '\2014\00a0'; }
+.tglore .tgl-src { font-size: 12px; font-style: italic; color: var(--ink-soft, #5a4a38); }
+.tglore .tgl-src a { color: inherit; }
+
 /* ----------------------------------------------------------- accessibility */
 :focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; border-radius: 2px; }
 
