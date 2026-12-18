@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build lore.js: a short Tolkien Gateway summary and an Eldamo name etymology
-for every faction, settlement and province on the site.
+for every faction, settlement, province and named character on the site.
 
 Names come from the published factions.html / regions.html, so this runs
 without the game files. Sources (not in the repo):
@@ -24,6 +24,16 @@ TG_ALIAS = {
     'Hidden Valley': 'Rivendell',  # plain name is a soundtrack track
     'Brethil': None,  # the mod's Lebennin village, not the First Age forest
 }
+# Character name (factions.html starting heroes, characters.html named heroes) -> Tolkien Gateway title,
+# where the plain name is ambiguous; None where the game's character is not the legendarium one of that name.
+PERSON_ALIAS = {
+    'Hurin': 'Húrin (Warden of the Keys)', 'Thorin': 'Thorin Stonehelm', 'Paladin': 'Paladin Took II',
+    'Fastred': 'Folcred and Fastred', 'Gothmog': 'Gothmog (Lieutenant of Morgul)',
+    'The Witch-king': 'Witch-king', 'Nazgula': 'Witch-king', 'Nazguld': 'Khamûl',
+    'Orodreth': None, 'Magor': None, 'Nar': None, 'Ghash': None, 'Burz': None, 'Herion': None,  # other people, or a word
+    'Gimilkhad': None, 'Gimilzor': None,  # Second Age Númenóreans the King's Men lords are only named after
+}
+PERSON_NO_ETYM = {'Dain'}  # Eldamo's 'Dain' is an unrelated word
 # Titles a fallback rule can land on that are not about the place.
 TG_SKIP = {'Vidugavia'}
 # Eldamo languages worth showing, most authoritative first (late-period before 1930s/1910s forms).
@@ -42,6 +52,15 @@ def site_names():
     names = [f['name'] for f in grab('factions.html', 'FAC')]
     for r in grab('regions.html', 'REG'):
         names += [r['name'], r['prov']]
+    return sorted(set(names))
+
+
+def person_names():
+    def grab(f, n):
+        s = open(os.path.join(HERE, f), encoding='utf-8').read()
+        return json.JSONDecoder().raw_decode(s, s.index('const %s = ' % n) + len(n) + 9)[0]
+    names = [h['n'] for f in grab('factions.html', 'FAC') for h in f['heroes']]
+    names += [h['n'] for h in grab('characters.html', 'HE') if h['kind'] == 'n']
     return sorted(set(names))
 
 
@@ -110,7 +129,7 @@ def summary(text, limit=520):
     s = re.sub(r'\[https?://\S+\s([^\]]*)\]', r'\1', s)
     s = html.unescape(re.sub(r'<[^>]+>', '', s))
     paras = [re.sub(r'\s+', ' ', p).strip() for p in s.split('\n\n')]
-    paras = [p for p in paras if len(p) > 40 and not p.startswith(('|', '{', '}', '*', ':', '__'))]
+    paras = [p for p in paras if len(p) > 25 and not p.startswith(('|', '{', '}', '*', ':', '__'))]
     out = ''
     for p in paras:
         if out and len(out) + len(p) > limit:
@@ -134,16 +153,17 @@ def tg_lookup(pages, name):
     tries += [re.sub(r'^(Western|Eastern|Northern|Southern|Upper|Lower|Middle|Central|West|East)\s+', '', bare),
               re.sub(r'\s+(Proper|Foothills|Lowlands|Uplands|Border|Fields)$', '', bare),
               re.sub(r'^(Isle|Mountains|Plains|Forests?) of (the )?', '', bare)]
+    find = lambda t: t if t in pages else lower.get(t.casefold())  # exact first: Witch-King redirects to Witch-king
     for t in tries:
-        title = lower.get(t.casefold())
+        title = find(t)
         for _ in range(3):  # follow redirects
             if title is None:
                 break
             m = re.match(r'\s*#redirect\s*\[\[([^\]|#]+)', pages[title], re.I)
             if not m:
                 break
-            title = lower.get(m.group(1).strip().casefold())
-        if title and title not in TG_SKIP and not re.search(r'\{\{\s*disambig(uation)?\s*[|}]', pages[title], re.I):
+            title = find(m.group(1).strip())
+        if title and not re.match(r'\s*#redirect', pages[title], re.I) and title not in TG_SKIP and not re.search(r'\{\{\s*disambig(uation)?\s*[|}]', pages[title], re.I):
             s = summary(pages[title])
             if s:
                 return {'t': title, 's': s}
@@ -214,14 +234,24 @@ def main():
     eld = eldamo(a.eldamo)
     pages = tg_pages(a.tg)
     lore, n_tg, n_et = {}, 0, 0
-    for n in names:
+    people = person_names()
+    for n in names + ['@' + p for p in people]:  # characters are keyed '@Name'
         e = {}
-        tg = tg_lookup(pages, n)
+        if n[0] == '@':
+            alias = PERSON_ALIAS.get(n[1:], n[1:].replace('_', ' '))
+            if alias is None:
+                continue
+            tg = tg_lookup(pages, alias)
+        else:
+            tg = tg_lookup(pages, n)
         if tg:
             e.update(tg); n_tg += 1
-        et = etymology(eld, re.sub(r'\s*\(.*?\)', '', n))
+        et = None if n[1:] in PERSON_NO_ETYM else etymology(eld, re.sub(r'\s*\(.*?\)', '', n.lstrip('@')))
         if et:
             e['e'] = et; n_et += 1
+        if e and n[0] == '@':  # the box's heading: the legendarium spelling (Théoden, Dáin Ironfoot) where it is the same person
+            t = e.get('t', '')
+            e['n'] = re.sub(r'\s*\(.*?\)', '', t) if t and (n[1:] in PERSON_ALIAS or fold(t).startswith(fold(n[1:]))) else n[1:].replace('_', ' ')
         if e:
             lore[n] = e
     with open(os.path.join(HERE, 'lore.js'), 'w', encoding='utf-8', newline='\n') as f:
@@ -229,11 +259,11 @@ def main():
         f.write('window.LORE = ' + json.dumps(lore, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write(VIEW)
     ver = hashlib.sha1(open(os.path.join(HERE, 'lore.js'), 'rb').read()).hexdigest()[:10]
-    for page in ('factions.html', 'regions.html'):  # cache-bust like site.css
+    for page in ('factions.html', 'regions.html', 'characters.html'):  # cache-bust like site.css
         p = os.path.join(HERE, page)
         s = open(p, encoding='utf-8', newline='').read()
         open(p, 'w', encoding='utf-8', newline='').write(re.sub(r'src="lore\.js(\?v=\w+)?"', 'src="lore.js?v=%s"' % ver, s))
-    print('%d names: %d Tolkien Gateway summaries, %d etymologies' % (len(names), n_tg, n_et))
+    print('%d names, %d characters: %d Tolkien Gateway summaries, %d etymologies' % (len(names), len(people), n_tg, n_et))
 
 
 def _check():

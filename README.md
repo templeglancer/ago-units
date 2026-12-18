@@ -74,6 +74,9 @@ etymology from **Eldamo** (Paul Strack, CC BY 4.0), each credited in the box.
 local Eldamo XML and a Tolkien Gateway dump, neither kept in the repo; names
 are read from the committed factions.html / regions.html, so run it after
 `node build.js`. Wrong or missing matches are fixed in its `TG_ALIAS` table.
+Starting heroes (factions.html, under "Who they are") and the named Nazgûl
+(characters.html) get the same box, keyed `@Name`; a game character who only
+shares a name with someone in the legendarium is set to `None` in `PERSON_ALIAS`.
 
     py -3 build-lore.py --eldamo E:/Elvish-Dict/eldamo-data.xml --tg E:/Tolkien-Gateway/<dump>.xml.zst
 

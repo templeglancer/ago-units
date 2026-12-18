@@ -4681,6 +4681,9 @@ function cardHtml(f) {
         esc(h.n) + ' <span class="dim">(' + (h.r ? h.r + ', ' : '') + h.age + ')</span>' +
         (h.h ? '<span class="hstar" title="Carries a scripted battle ability">&#10022;</span>' : '')
       ).join(', ') + '</p>' : '') +
+      (window.tgLore && f.heroes.some(h => LORE['@' + h.n]) ? '<details class="tgp"><summary>Who they are</summary>' +
+        f.heroes.filter((h, i, a) => LORE['@' + h.n] && a.findIndex(x => (LORE['@' + x.n] || {}).t === LORE['@' + h.n].t) === i)
+          .map(h => tgLore('@' + h.n, LORE['@' + h.n].n)).join('') + '</details>' : '') +
       smithHtml(f) +
       '<h3>Roster</h3><p>' + breakdown + '</p>' +
       (f.low.length ? '<h3>Early units</h3><p>' + tierLine(f.low) + '</p>' : '') +
@@ -4917,7 +4920,7 @@ tr.detail td {
 .lvl:first-of-type { border-top: none; }
 .lvl .lname { font-weight: 600; font-size: 15.5px; }
 .lvl .lname .dim { font-weight: 400; }
-.lvl .lfx b, .anc .lfx b, .earn > b, .anti > b {
+.lvl .lfx b, .anc .lfx b, td > .lfx b, .earn > b, .anti > b {
   font-family: var(--display);
   font-weight: 600;
   font-size: 10.5px;
@@ -4927,7 +4930,7 @@ tr.detail td {
   margin-right: 6px;
 }
 .lvl .ldesc { font-style: italic; color: var(--ink-soft); font-size: 14px; max-width: 70ch; margin-top: 1px; }
-.lvl .lfx { font-size: 14px; margin-top: 2px; }
+.lvl .lfx, td > .lfx { font-size: 14px; margin-top: 2px; }
 .anti { font-size: 14px; margin-top: 8px; }
 .earn { margin-top: 10px; font-size: 14px; }
 .earn ul { margin: 4px 0 0; padding-left: 20px; }
@@ -4985,6 +4988,7 @@ ${siteRail('characters.html')}
 
 <footer>Generated ${generated} from <code>export_descr_character_traits.txt</code> &amp; <code>export_descr_ancillaries.txt</code> &middot; ${model.characters.traits.length} traits &middot; ${model.characters.ancs.length} retinue members &amp; items &middot; trigger chances roll once per occasion</footer>
 
+<script src="lore.js"></script> <!-- written by build-lore.py -->
 <script>
 const TR = ${trJson};
 const AN = ${anJson};
@@ -5059,6 +5063,7 @@ function heroDetail(e) {
     if (e.traits.length) parts.push('<div class="lfx"><b>Traits</b>' + e.traits.map(t => clink(t) + ' <span class="dim">' + t.v + '</span>').join(', ') + '</div>');
     if (e.ancs.length) parts.push('<div class="lfx"><b>Relics</b>' + e.ancs.map(clink).join(', ') + '</div>');
     if (e.respawn) parts.push('<div class="lfx"><b>Death</b>returns after ' + e.respawn + ' turns unless the One Ring is destroyed</div>');
+    if (window.tgLore) parts.push(tgLore('@' + e.n, 'In the legendarium'));
   } else {
     if (e.xml) {
       const x = e.xml;
