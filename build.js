@@ -8,7 +8,16 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const MOD_ROOT = path.join(__dirname, '..');
+const { readPublished, dataProblems, questCount } = require('./guard');
+
+// The mod's folder: AGO_MOD_ROOT, or the folder this repo sits in.
+const MOD_ROOT = process.env.AGO_MOD_ROOT ? path.resolve(process.env.AGO_MOD_ROOT) : path.join(__dirname, '..');
+for (const f of ['data/export_descr_unit.txt', 'eopData/config/uiCfg.json', 'AGO.cfg']) {
+  if (!fs.existsSync(path.join(MOD_ROOT, f))) {
+    console.error(`${MOD_ROOT} is not an AGO mod folder: ${f} is missing. Set AGO_MOD_ROOT to the mod's folder.`);
+    process.exit(1);
+  }
+}
 const UNITS_TXT = path.join(MOD_ROOT, 'data', 'text', 'export_units.txt');
 const EDU_TXT = path.join(MOD_ROOT, 'data', 'export_descr_unit.txt');
 const EOP_SCRIPTS = path.join(MOD_ROOT, 'eopData', 'eopScripts');
@@ -175,19 +184,21 @@ function buildPortraitIndex() {
 }
 
 // Converts a TGA to <outDir>/<dict>.png (skipped when up to date).
-// Returns the relative href, or '' on failure.
+// Returns the relative href, or '' on failure. The PNG is only queued here:
+// nothing may reach the disk before the data guard has passed.
+const pendingImages = new Map(); // outFile -> PNG buffer
 function exportImage(tgaFile, dict, outDir, hrefBase) {
   const safe = dict.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
   const outFile = path.join(outDir, safe + '.png');
   const href = hrefBase + '/' + safe + '.png';
+  if (pendingImages.has(outFile)) return href;
   try {
     if (fs.existsSync(outFile) && fs.statSync(outFile).mtimeMs >= fs.statSync(tgaFile).mtimeMs) {
       return href;
     }
     const tga = decodeTga(fs.readFileSync(tgaFile));
     if (!tga) return '';
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(outFile, encodePng(tga));
+    pendingImages.set(outFile, encodePng(tga));
     return href;
   } catch {
     return '';
@@ -7168,6 +7179,62 @@ const model = buildModel();
 // data archive: --snapshot freezes current values as the baseline and exits;
 // a normal build diffs current values against the stored baseline.
 const modVer = modVersion();
+
+// `faction` is only the EDU comment banner it was listed under; `avail` is the
+// real thing. Most units are shared, so a collapse back to one owner is a bug.
+{
+  const us = model.units;
+  if (us.some((u) => !u.avail || !Array.isArray(u.avail.free) || !Array.isArray(u.avail.gated))) {
+    throw new Error('unit.avail missing free/gated');
+  }
+  // ownerMap is a majority vote of each faction tag's units over EDU section
+  // banners. Its one fatal failure is two tags collapsing onto one section:
+  // a faction's whole roster silently merges into another's and the totals
+  // still look plausible.
+  const secs = Object.values(model.ownerMap);
+  if (new Set(secs).size !== secs.length) {
+    throw new Error('ownerMap is not injective: two faction tags share one section');
+  }
+  const multi = us.filter((u) => u.avail.free.length > 1).length;
+  const merc = us.filter((u) => u.avail.merc).length;
+  console.log(`Availability: ${us.filter((u) => u.avail.free.length).length} units freely recruitable (${multi} by more than one faction), ${us.filter((u) => u.avail.gated.length).length} behind a province or event gate, ${merc} mercenary-tagged, ${us.filter((u) => u.avail.anyOwner).length} with an unrestricted pool.`);
+}
+
+// Data guard: refuse to publish (or snapshot) data that doesn't look like the
+// mod's own, e.g. from an install with submods. See guard.js.
+{
+  let problems;
+  try {
+    const pub = readPublished(__dirname);
+    problems = dataProblems(pub, {
+      version: modVer,
+      counts: {
+        units: model.units.length,
+        buildings: model.buildings.length,
+        factions: model.factionPages.length,
+        traits: model.characters.traits.length,
+        retinue: model.characters.ancs.length,
+        heroes: model.characters.nazgul.length + model.characters.abilities.length,
+        provinces: model.world.regions.length,
+        events: model.annals.events.length,
+        quests: questCount(model.factionPages),
+      },
+    }, diffModel(unitSnapshot(pub.units, pub.version), model.units, modVer));
+    if (problems.length) problems.unshift(`published ${pub.version}, building ${modVer} from ${MOD_ROOT}`);
+  } catch (e) {
+    problems = ['cannot read the published pages to compare with: ' + e.message];
+  }
+  if (problems.length) {
+    const accept = process.argv.includes('--accept-data');
+    console.error('Data guard:\n  ' + problems.join('\n  '));
+    if (!accept) {
+      console.error('Nothing was written. Build from a clean AGO folder (set AGO_MOD_ROOT), or, if these changes are right, rerun with --accept-data.');
+      process.exit(1);
+    }
+    console.error('Accepted (--accept-data).');
+  }
+}
+
 if (process.argv.includes('--snapshot')) {
   writeBaseline(unitSnapshot(model.units, modVer));
   console.log(`Baseline snapshot written: ${modVer || '(no version)'}, ${model.units.length} units.`);
@@ -7294,6 +7361,10 @@ const CSS_VER = require('crypto').createHash('sha1').update(fs.readFileSync(path
 const withCssVer = (html) => html.split('href="site.css"').join('href="site.css?v=' + CSS_VER + '"');
 const writePage = (file, html) => fs.writeFileSync(file, withCssVer(withQuote(html)), 'utf8');
 
+for (const [file, png] of pendingImages) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, png);
+}
 fs.writeFileSync(path.join(__dirname, 'search-index.js'), 'window.AGO_SEARCH=' + JSON.stringify(buildSearchIndex(model)) + ';', 'utf8');
 console.log(`Search index: ${buildSearchIndex(model).length} entries.`);
 writePage(path.join(__dirname, 'index.html'), buildPortalHtml(model));
@@ -7337,25 +7408,6 @@ console.log(`Mechanics page: ${model.mechanics.cfg.length} settings, ${model.mec
 }
 console.log(`Factions page: ${model.factionPages.length} playable factions.`);
 console.log(`Parsed ${model.units.length} units across ${model.factions.length} sections (${model.eopCount} added from eopData).`);
-// `faction` is only the EDU comment banner it was listed under; `avail` is the
-// real thing. Most units are shared, so a collapse back to one owner is a bug.
-{
-  const us = model.units;
-  if (us.some((u) => !u.avail || !Array.isArray(u.avail.free) || !Array.isArray(u.avail.gated))) {
-    throw new Error('unit.avail missing free/gated');
-  }
-  // ownerMap is a majority vote of each faction tag's units over EDU section
-  // banners. Its one fatal failure is two tags collapsing onto one section:
-  // a faction's whole roster silently merges into another's and the totals
-  // still look plausible.
-  const secs = Object.values(model.ownerMap);
-  if (new Set(secs).size !== secs.length) {
-    throw new Error('ownerMap is not injective: two faction tags share one section');
-  }
-  const multi = us.filter((u) => u.avail.free.length > 1).length;
-  const merc = us.filter((u) => u.avail.merc).length;
-  console.log(`Availability: ${us.filter((u) => u.avail.free.length).length} units freely recruitable (${multi} by more than one faction), ${us.filter((u) => u.avail.gated.length).length} behind a province or event gate, ${merc} mercenary-tagged, ${us.filter((u) => u.avail.anyOwner).length} with an unrestricted pool.`);
-}
 console.log(`Buildings: ${model.buildings.length} chains (${model.buildings.filter((b) => b.cat === 'Guilds').length} guild chains).`);
 console.log(`${model.recruitable} units have building recruitment data; ${model.mercCount} have mercenary pools.`);
 if (model.missingNames) console.log(`${model.missingNames} units had no entry in export_units.txt (internal name used).`);

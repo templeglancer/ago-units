@@ -125,6 +125,31 @@ node build.js
 
 This rewrites all pages in place. No dependencies are needed beyond Node.
 
+The mod's folder is the one the repo sits in, unless `AGO_MOD_ROOT` names
+another, such as a clean copy kept apart from the install you play with
+(PowerShell):
+
+```
+$env:AGO_MOD_ROOT = 'D:\path\to\clean\AGO_V3'
+node build.js
+```
+
+### Data guard (guard.js)
+
+An install with submods or edited stats must not end up on the site. Before
+writing anything (pages, pictures or the `--snapshot` baseline), `build.js`
+compares the data with the pages already in the repo and stops if
+
+- the mod version is the same, but any count (units, buildings, traits,
+  retinue, quests...) or any unit's stats differ;
+- the mod version is new, and a count moved by more than 10%.
+
+If the listed differences are right (a big mod update, or a parser change),
+rerun with `node build.js --accept-data`. It does not see reworded texts, nor
+a change to a building, trait or item that leaves the counts alone; and with a
+new version, changed unit stats are expected, so read `changes.html`.
+`node guard.js` runs its self-check.
+
 ### Updating to a new mod version (value-change archive)
 
 The site keeps a baseline snapshot of unit values in `archive/baseline.json`
@@ -145,9 +170,9 @@ current data against it. The baseline advances only when you re-run
 
 The full sequence used for the 3.2.4 → 3.3.4 update:
 
-1. **Work from a git clone inside the mod folder.** `build.js` reads
-   `../data` and `../eopData`, so the repo must sit directly in the mod
-   directory, e.g.
+1. **Work from a git clone, on clean mod data.** `build.js` reads `../data`
+   and `../eopData`, so put the repo directly in the mod directory, or set
+   `AGO_MOD_ROOT` (see above). In the mod directory it is e.g.
    `...\Medieval II Total War\mods\AGO_V3\ago-units`. A downloaded ZIP of
    the repo is not a checkout and cannot be committed or pushed.
 
